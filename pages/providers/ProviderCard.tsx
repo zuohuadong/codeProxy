@@ -5,7 +5,7 @@ import {
   EntityCardSkeleton,
   HoverTooltip,
 } from "@code-proxy/ui";
-import { Ellipsis, Power, Settings2, Trash2 } from "@code-proxy/ui/icons";
+import { Ellipsis, Power, Settings2, Share2, Trash2 } from "@code-proxy/ui/icons";
 import { useTranslation } from "react-i18next";
 
 export interface ProviderCardProps {
@@ -27,6 +27,8 @@ export interface ProviderCardProps {
   onEdit?: () => void;
   /** Callback when delete button is clicked */
   onDelete?: () => void;
+  /** Callback when the platform-sharing item is chosen; only offered to platform admins. */
+  onShare?: () => void;
   /** Badges shown beside the title (channel id, latency probe). */
   headerExtra?: ReactNode;
   /** Per-card actions in the header's control cluster (e.g. refresh usage). */
@@ -63,6 +65,7 @@ export function ProviderCard({
   onToggleEnabled,
   onEdit,
   onDelete,
+  onShare,
   headerExtra,
   headerActions,
   header,
@@ -72,7 +75,7 @@ export function ProviderCard({
 }: ProviderCardProps) {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const hasActionMenu = Boolean(onEdit || onDelete || onToggleEnabled);
+  const hasActionMenu = Boolean(onEdit || onDelete || onToggleEnabled || onShare);
 
   return (
     <EntityCard
@@ -148,6 +151,12 @@ export function ProviderCard({
                       <DropdownMenu.Item onSelect={() => onEdit()}>
                         <Settings2 size={15} />
                         <span>{t("providers.edit")}</span>
+                      </DropdownMenu.Item>
+                    ) : null}
+                    {onShare ? (
+                      <DropdownMenu.Item onSelect={() => onShare()}>
+                        <Share2 size={15} />
+                        <span>{t("resource_sharing.share_action")}</span>
                       </DropdownMenu.Item>
                     ) : null}
                     {onDelete ? (

@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
-import type { ProviderSimpleConfig } from "@code-proxy/api-client";
+import type { ProviderSimpleConfig, ResourceSharing } from "@code-proxy/api-client";
+import type { SharedProviderItem } from "@code-proxy/api-client";
 import { TabsContent } from "@code-proxy/ui";
 import { ProviderKeyListCard } from "../ProviderKeyListCard";
 import {
@@ -39,6 +40,11 @@ type ProviderUsageTabContentProps = {
   onRefreshUsage: (item: ProviderSimpleConfig, index: number) => void;
   selectedKeys: ListCardProps["selectedKeys"];
   onToggleSelected: ListCardProps["onToggleSelected"];
+  sharing?: (item: ProviderSimpleConfig, index: number) => ResourceSharing | null;
+  onShare?: (item: ProviderSimpleConfig, index: number) => void;
+  sharingTenantNames?: ReadonlyMap<string, string>;
+  /** 平台共享给本租户的同类条目（被授权租户视角），只读。 */
+  sharedItems?: SharedProviderItem[];
 };
 
 /**
@@ -63,6 +69,10 @@ export function ProviderUsageTabContent({
   onRefreshUsage,
   selectedKeys,
   onToggleSelected,
+  sharing,
+  onShare,
+  sharingTenantNames,
+  sharedItems,
 }: ProviderUsageTabContentProps) {
   const [sortMode, setSortMode] = useCredentialSortMode();
   const displayOrder = useCredentialUsageOrder(provider, items, usageStore, sortMode);
@@ -112,6 +122,10 @@ export function ProviderUsageTabContent({
         }
         selectedKeys={selectedKeys}
         onToggleSelected={onToggleSelected}
+        sharing={sharing}
+        onShare={onShare}
+        sharingTenantNames={sharingTenantNames}
+        sharedItems={sharedItems}
       />
     </TabsContent>
   );

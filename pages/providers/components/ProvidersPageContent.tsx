@@ -69,12 +69,17 @@ import {
   type ProviderUsageProvider,
 } from "../provider-usage-config";
 import { ProviderUsageTabContent } from "./ProviderUsageTabContent";
+import { ProviderSharingDialog } from "./ProviderSharingDialog";
+import { SharedProvidersSection } from "./SharedProvidersSection";
 import { ProvidersToolbar } from "./ProvidersToolbar";
 import { ProviderTabsWithCounts } from "./ProviderTabsWithCounts";
 import type { ProviderTabId } from "./ProviderTabsWithCounts";
+import { useProviderSharing } from "../hooks/useProviderSharing";
 import { useOptionalAuth } from "@app/providers/AuthProvider";
 
 type ProviderTab = ProviderTabId;
+/** 以密钥卡片列表呈现的渠道（OpenAI 兼容渠道有自己的卡片）。 */
+type KeyListTab = Exclude<ProviderTab, "ampcode" | "openai">;
 
 const PROVIDER_TAB_STORAGE_KEY = "providers-page:tab";
 const PROVIDER_TAB_VALUES: ProviderTab[] = [
@@ -294,6 +299,28 @@ export function ProvidersPage() {
   const [openaiProviders, setOpenaiProviders] = useState<OpenAIProvider[]>(() =>
     readCachedProviderList<OpenAIProvider>("openai"),
   );
+  const sharing = useProviderSharing();
+  const {
+    manageable: sharingManageable,
+    open: openSharing,
+    sharingFor,
+    sharedItems: sharedProviders,
+    load: loadSharedProviders,
+    tenants: sharingTenants,
+  } = sharing;
+  const sharingTenantNames = sharingTenants.names;
+  // 只有平台管理员处于系统租户视角时才有「共享」入口；条目没有稳定 ID 的无法共享。
+  const keySharingProps = (kind: KeyListTab) => ({
+    sharing: (item: ProviderSimpleConfig) => sharingFor(kind, item.id),
+    onShare: sharingManageable
+      ? (item: ProviderSimpleConfig) =>
+          openSharing(kind, item.id, item.name || maskApiKey(item.apiKey))
+      : undefined,
+    sharingTenantNames,
+    sharedItems: sharedProviders?.[kind] ?? [],
+  });
+  const shareOpenAI = (provider: OpenAIProvider) =>
+    openSharing("openai", provider.id, provider.name);
 
   // Auto-refresh dashboard usage when switching to providers with saved dashboard cookies.
   const PROVIDER_USAGE_STALE_MS = 5 * 60 * 1000;
@@ -620,6 +647,8 @@ export function ProvidersPage() {
     const tasks: Promise<void>[] = tabsToRefresh.map((tabId) =>
       loadProviderTab(tabId),
     );
+    // 共享视图与列表一起刷新；它自己吞掉旧后端的 404，不会拖累列表。
+    tasks.push(loadSharedProviders());
     if (canReadUsage) tasks.push(loadUsage());
     if (canReadProxies) tasks.push(loadProxyPool());
     const results = await Promise.allSettled(tasks);
@@ -641,6 +670,7 @@ export function ProvidersPage() {
     isSystemTenant,
     loadProviderTab,
     loadProxyPool,
+    loadSharedProviders,
     loadUsage,
     notify,
     t,
@@ -1248,65 +1278,42 @@ export function ProvidersPage() {
           value={tab}
         />
         <div className="flex min-h-0 flex-1 flex-col gap-4">
-          <TabsContent value="gemini" className="min-h-0 flex flex-1 flex-col">
-            <ProviderKeyListCard
-              items={geminiKeys}
-              loading={isActiveTabListLoading("gemini")}
-              onEdit={(idx) => openKeyEditor("gemini", idx)}
-              onDelete={(idx) =>
-                setConfirm({ type: "deleteKey", keyType: "gemini", index: idx })
-              }
-              onToggleEnabled={(idx, enabled) =>
-                void toggleKeyEnabled("gemini", idx, enabled)
-              }
-              getStats={getSimpleStats}
-              getStatusBar={getSimpleStatusBar}
-              getLatencyEntry={getLatencyEntry}
-              checkLatency={checkLatency}
-              selectedKeys={selectedExportKeySet}
-              onToggleSelected={toggleExportSelection}
-            />
-          </TabsContent>
-
-          <TabsContent value="claude" className="min-h-0 flex flex-1 flex-col">
-            <ProviderKeyListCard
-              items={claudeKeys}
-              loading={isActiveTabListLoading("claude")}
-              onEdit={(idx) => openKeyEditor("claude", idx)}
-              onDelete={(idx) =>
-                setConfirm({ type: "deleteKey", keyType: "claude", index: idx })
-              }
-              onToggleEnabled={(idx, enabled) =>
-                void toggleKeyEnabled("claude", idx, enabled)
-              }
-              getStats={getSimpleStats}
-              getStatusBar={getSimpleStatusBar}
-              getLatencyEntry={getLatencyEntry}
-              checkLatency={checkLatency}
-              selectedKeys={selectedExportKeySet}
-              onToggleSelected={toggleExportSelection}
-            />
-          </TabsContent>
-
-          <TabsContent value="codex" className="min-h-0 flex flex-1 flex-col">
-            <ProviderKeyListCard
-              items={codexKeys}
-              loading={isActiveTabListLoading("codex")}
-              onEdit={(idx) => openKeyEditor("codex", idx)}
-              onDelete={(idx) =>
-                setConfirm({ type: "deleteKey", keyType: "codex", index: idx })
-              }
-              onToggleEnabled={(idx, enabled) =>
-                void toggleKeyEnabled("codex", idx, enabled)
-              }
-              getStats={getSimpleStats}
-              getStatusBar={getSimpleStatusBar}
-              getLatencyEntry={getLatencyEntry}
-              checkLatency={checkLatency}
-              selectedKeys={selectedExportKeySet}
-              onToggleSelected={toggleExportSelection}
-            />
-          </TabsContent>
+          {(
+            [
+              { tab: "gemini", items: geminiKeys, toggle: true },
+              { tab: "claude", items: claudeKeys, toggle: true },
+              { tab: "codex", items: codexKeys, toggle: true },
+              { tab: "vertex", items: vertexKeys, toggle: false },
+              { tab: "bedrock", items: bedrockKeys, toggle: true },
+            ] as const
+          ).map(({ tab: keyTab, items, toggle }) => (
+            <TabsContent
+              key={keyTab}
+              value={keyTab}
+              className="min-h-0 flex flex-1 flex-col"
+            >
+              <ProviderKeyListCard
+                items={items}
+                loading={isActiveTabListLoading(keyTab)}
+                onEdit={(idx) => openKeyEditor(keyTab, idx)}
+                onDelete={(idx) =>
+                  setConfirm({ type: "deleteKey", keyType: keyTab, index: idx })
+                }
+                onToggleEnabled={
+                  toggle
+                    ? (idx, enabled) => void toggleKeyEnabled(keyTab, idx, enabled)
+                    : undefined
+                }
+                {...keySharingProps(keyTab)}
+                getStats={getSimpleStats}
+                getStatusBar={getSimpleStatusBar}
+                getLatencyEntry={getLatencyEntry}
+                checkLatency={checkLatency}
+                selectedKeys={selectedExportKeySet}
+                onToggleSelected={toggleExportSelection}
+              />
+            </TabsContent>
+          ))}
 
           {(
             [
@@ -1337,50 +1344,10 @@ export function ProvidersPage() {
               }
               selectedKeys={selectedExportKeySet}
               onToggleSelected={toggleExportSelection}
+              {...keySharingProps(provider)}
               {...rest}
             />
           ))}
-
-          <TabsContent value="vertex" className="min-h-0 flex flex-1 flex-col">
-            <ProviderKeyListCard
-              items={vertexKeys}
-              loading={isActiveTabListLoading("vertex")}
-              onEdit={(idx) => openKeyEditor("vertex", idx)}
-              onDelete={(idx) =>
-                setConfirm({ type: "deleteKey", keyType: "vertex", index: idx })
-              }
-              getStats={getSimpleStats}
-              getStatusBar={getSimpleStatusBar}
-              getLatencyEntry={getLatencyEntry}
-              checkLatency={checkLatency}
-              selectedKeys={selectedExportKeySet}
-              onToggleSelected={toggleExportSelection}
-            />
-          </TabsContent>
-
-          <TabsContent value="bedrock" className="min-h-0 flex flex-1 flex-col">
-            <ProviderKeyListCard
-              items={bedrockKeys}
-              loading={isActiveTabListLoading("bedrock")}
-              onEdit={(idx) => openKeyEditor("bedrock", idx)}
-              onDelete={(idx) =>
-                setConfirm({
-                  type: "deleteKey",
-                  keyType: "bedrock",
-                  index: idx,
-                })
-              }
-              onToggleEnabled={(idx, enabled) =>
-                void toggleKeyEnabled("bedrock", idx, enabled)
-              }
-              getStats={getSimpleStats}
-              getStatusBar={getSimpleStatusBar}
-              getLatencyEntry={getLatencyEntry}
-              checkLatency={checkLatency}
-              selectedKeys={selectedExportKeySet}
-              onToggleSelected={toggleExportSelection}
-            />
-          </TabsContent>
 
           <TabsContent value="openai" className="min-h-0 flex flex-1 flex-col">
             <OpenAIProvidersTab
@@ -1406,7 +1373,11 @@ export function ProvidersPage() {
               }
               selectedKeys={selectedExportKeySet}
               onToggleSelected={toggleExportSelection}
+              sharing={(provider) => sharingFor("openai", provider.id)}
+              onShare={sharingManageable ? shareOpenAI : undefined}
+              sharingTenantNames={sharingTenantNames}
             />
+            <SharedProvidersSection items={sharedProviders?.openai ?? []} />
           </TabsContent>
 
           {isSystemTenant ? (
@@ -1497,6 +1468,8 @@ export function ProvidersPage() {
         onClose={() => setImportPreview(null)}
         onConfirm={() => void confirmImport()}
       />
+
+      <ProviderSharingDialog sharing={sharing} />
     </div>
   );
 }

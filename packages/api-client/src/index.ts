@@ -115,6 +115,12 @@ export {
 export type * from "./endpoints/usage-monitor";
 export { providersApi } from "./endpoints/providers";
 export {
+  providersSharingApi,
+  isSharedProviderKind,
+  SHARED_PROVIDER_KINDS,
+} from "./endpoints/provider-sharing";
+export type * from "./endpoints/provider-sharing";
+export {
   isChannelCoolingSupported,
   readChannelCoolingSupport,
   rememberChannelCoolingSupport,

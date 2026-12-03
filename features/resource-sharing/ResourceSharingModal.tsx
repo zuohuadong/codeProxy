@@ -14,11 +14,24 @@ import {
 } from "@code-proxy/ui";
 import { isSharingTenantInactive, type SharingTenant } from "./sharingTenants";
 
-export type ResourceSharingKind = "proxy" | "auth";
+export type ResourceSharingKind = "proxy" | "auth" | "provider";
 
 type SharingMode = "none" | "all" | "tenants";
 
 const FORM_ID = "resource-sharing-form";
+
+/** 改动与取消共享的后果，按资源类型区分；代理和账号各有各的影响面。 */
+const CHANGE_WARNING_KEY = {
+  proxy: "resource_sharing.proxy_change_warning",
+  auth: "resource_sharing.auth_change_warning",
+  provider: "resource_sharing.provider_change_warning",
+} as const;
+
+const REVOKE_WARNING_KEY = {
+  proxy: "resource_sharing.proxy_revoke_warning",
+  auth: "resource_sharing.auth_revoke_warning",
+  provider: "resource_sharing.provider_revoke_warning",
+} as const;
 
 const modeOf = (sharing: ResourceSharing | null): SharingMode =>
   !sharing ? "none" : sharing.all ? "all" : "tenants";
@@ -41,7 +54,7 @@ export interface ResourceSharingModalProps {
 }
 
 /**
- * 平台共享设置：不共享 / 共享给所有租户（含以后新建的）/ 指定租户。代理与账号共用，账号可批量。
+ * 平台共享设置：不共享 / 共享给所有租户（含以后新建的）/ 指定租户。代理、账号与供应商条目共用，账号可批量。
  *
  * 只有系统租户的资源能共享、只有平台管理员能改，入口由调用方按后端的 `sharing.manageable` 控制；
  * 弹窗本身只负责把选择说清楚：被授权租户能看到什么、看不到什么，以及改动会同步影响它们。
@@ -152,6 +165,8 @@ export function ResourceSharingModal({
   const title =
     kind === "proxy"
       ? t("resource_sharing.title_proxy", { name: resourceName ?? "" })
+      : kind === "provider"
+        ? t("resource_sharing.title_provider", { name: resourceName ?? "" })
       : count > 1
         ? t("resource_sharing.title_auth_batch", { count })
         : t("resource_sharing.title_auth", { name: resourceName ?? "" });
@@ -163,6 +178,12 @@ export function ResourceSharingModal({
           t("resource_sharing.proxy_point_hidden"),
           t("resource_sharing.proxy_point_override"),
         ]
+      : kind === "provider"
+        ? [
+            t("resource_sharing.provider_point_schedule"),
+            t("resource_sharing.provider_point_runtime"),
+            t("resource_sharing.provider_point_hidden"),
+          ]
       : [
           t("resource_sharing.auth_point_schedule"),
           t("resource_sharing.auth_point_single_credential"),
@@ -268,16 +289,12 @@ export function ResourceSharingModal({
 
         {mode !== "none" ? (
           <Callout tone="warning">
-            {kind === "proxy"
-              ? t("resource_sharing.proxy_change_warning")
-              : t("resource_sharing.auth_change_warning")}
+            {t(CHANGE_WARNING_KEY[kind])}
           </Callout>
         ) : value || mixed ? (
           // 从共享改回不共享：被授权租户立刻失去它，后果要在保存前讲清楚。
           <Callout tone="warning">
-            {kind === "proxy"
-              ? t("resource_sharing.proxy_revoke_warning")
-              : t("resource_sharing.auth_revoke_warning")}
+            {t(REVOKE_WARNING_KEY[kind])}
           </Callout>
         ) : null}
       </form>

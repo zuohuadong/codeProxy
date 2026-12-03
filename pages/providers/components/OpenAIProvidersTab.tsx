@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { Plus } from "@code-proxy/ui/icons";
-import type { OpenAIProvider } from "@code-proxy/api-client";
+import type { OpenAIProvider, ResourceSharing } from "@code-proxy/api-client";
 import { Button, ScrollFade } from "@code-proxy/ui";
 import { Card } from "@code-proxy/ui";
 import { EmptyState } from "@code-proxy/ui";
+import { SharingStatusBadge } from "@features/resource-sharing";
 import { ProviderCard, ProviderCardSkeleton } from "../ProviderCard";
 import { CARD_GRID_CLASS } from "../ProviderKeyListCard";
 import { ProviderSuccessRateBar } from "./ProviderSuccessRateBar";
@@ -38,6 +39,11 @@ interface OpenAIProvidersTabProps {
   ) => void;
   selectedKeys?: Set<string>;
   onToggleSelected?: (key: string, checked: boolean) => void;
+  /** 平台共享设置（系统租户视角）；被共享的渠道在标题旁显示徽标。 */
+  sharing?: (provider: OpenAIProvider, index: number) => ResourceSharing | null;
+  /** 打开共享设置；只在平台管理员处于系统租户视角时由页面传入。 */
+  onShare?: (provider: OpenAIProvider, index: number) => void;
+  sharingTenantNames?: ReadonlyMap<string, string>;
 }
 
 export function OpenAIProvidersTab({
@@ -53,6 +59,9 @@ export function OpenAIProvidersTab({
   onToggleKeyEntryEnabled,
   selectedKeys,
   onToggleSelected,
+  sharing,
+  onShare,
+  sharingTenantNames,
 }: OpenAIProvidersTabProps) {
   const { t } = useTranslation();
   const auth = useOptionalAuth();
@@ -65,7 +74,7 @@ export function OpenAIProvidersTab({
       flat
       title={t("providers.openai_compatible")}
       description={t("providers.openai_tab_desc")}
-      className="flex h-full min-h-0 flex-col"
+      className="flex min-h-0 flex-1 flex-col"
       bodyClassName="min-h-0 flex flex-1 flex-col"
       actions={
         canWrite ? (
@@ -115,6 +124,7 @@ export function OpenAIProvidersTab({
             // of grey blocks and a "--" instead of nothing.
             const hasStatusData =
               statusData.totalSuccess + statusData.totalFailure > 0;
+            const providerSharing = sharing?.(provider, idx) ?? null;
 
             return (
               <ProviderCard
@@ -136,6 +146,15 @@ export function OpenAIProvidersTab({
                 }
                 onEdit={canWrite ? () => openOpenAIEditor(idx) : undefined}
                 onDelete={canWrite ? () => confirmDelete(idx) : undefined}
+                onShare={onShare ? () => onShare(provider, idx) : undefined}
+                headerExtra={
+                  providerSharing ? (
+                    <SharingStatusBadge
+                      sharing={providerSharing}
+                      tenantNames={sharingTenantNames}
+                    />
+                  ) : undefined
+                }
               >
                 {provider.id ? (
                   <p className="mt-1 truncate font-mono text-xs text-sn-label3" title={provider.id}>
