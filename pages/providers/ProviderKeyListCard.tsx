@@ -154,11 +154,11 @@ export function ProviderKeyListCard({
     : canTest;
   const showSkeleton = loading && items.length === 0;
 
+  // No add button here: the page toolbar already exposes the same
+  // openKeyEditor(tab, null) action, and two of them on one screen just made
+  // the header noisier.
   return (
     <>
-    // No add button here: the page toolbar already exposes the same
-    // openKeyEditor(tab, null) action, and two of them on one screen just made
-    // the header noisier.
     <Card
       flat
       // 用 flex-1 而不是 h-full：父级高度是 flex 分配出来的，百分比高度在这条链上解析
