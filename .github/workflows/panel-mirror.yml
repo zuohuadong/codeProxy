@@ -1,14 +1,14 @@
-name: Mirror panel release
+name: Publish panel release
 
-# The relay downloads the panel from a GitHub *release* asset, but upstream cuts
-# panel releases slowly: the newest one can predate features its `dev` branch
-# already ships (the billing page, for example). This mirror builds the panel
-# from upstream `dev` itself and publishes it as this repository's latest
-# release, so a relay pointed at this repository always installs a panel that
-# matches the backend it runs against.
+# The relay downloads the panel from a GitHub *release* asset. This repository
+# carries fork-only panel features on top of upstream `dev` (platform sharing of
+# provider entries, Devin add-account, Codex credit balance), so releases must be
+# built from *this* repository's `main`, not from upstream: upstream `main` lags
+# `dev`, and mirroring upstream would drop both the fork features and the newest
+# upstream UI work.
 #
-# Each release is tagged with the upstream commit it was built from, so a given
-# relay's `.panel-version` can be traced back to a source revision.
+# Each release is tagged with the commit it was built from, so a given relay's
+# `.panel-version` can be traced back to a source revision.
 
 on:
   schedule:
@@ -20,28 +20,26 @@ permissions:
   contents: write
 
 concurrency:
-  group: mirror-panel
+  group: panel-release
   cancel-in-progress: false
 
 env:
-  UPSTREAM_REPOSITORY: https://github.com/kittors/codeProxy.git
-  UPSTREAM_BRANCH: dev
-  # Keep in sync with the upstream release workflow.
+  # Branch of this repository (not the upstream) that the relay's panel follows.
+  PANEL_BRANCH: main
   BUN_VERSION: 1.3.11
 
 jobs:
-  mirror:
+  publish:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Resolve the upstream revision to build
-        id: upstream
+      - name: Resolve the revision to build
+        id: panel
         run: |
           set -euo pipefail
-          git remote add upstream "$UPSTREAM_REPOSITORY"
-          git fetch --depth 1 upstream "$UPSTREAM_BRANCH"
+          git fetch --depth 1 origin "$PANEL_BRANCH"
           sha="$(git rev-parse FETCH_HEAD)"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "tag=panel-${sha:0:12}" >> "$GITHUB_OUTPUT"
@@ -50,7 +48,7 @@ jobs:
         id: exists
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.upstream.outputs.tag }}
+          TAG: ${{ steps.panel.outputs.tag }}
         run: |
           set -euo pipefail
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
@@ -59,9 +57,9 @@ jobs:
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Check out the upstream revision
+      - name: Check out the revision
         if: steps.exists.outputs.published == 'false'
-        run: git checkout --force "${{ steps.upstream.outputs.sha }}"
+        run: git checkout --force "${{ steps.panel.outputs.sha }}"
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         if: steps.exists.outputs.published == 'false'
@@ -71,7 +69,7 @@ jobs:
       - name: Build the panel
         if: steps.exists.outputs.published == 'false'
         env:
-          VITE_APP_VERSION: ${{ steps.upstream.outputs.tag }}
+          VITE_APP_VERSION: ${{ steps.panel.outputs.tag }}
         run: |
           set -euo pipefail
           bun install --frozen-lockfile
@@ -85,16 +83,16 @@ jobs:
         if: steps.exists.outputs.published == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.upstream.outputs.tag }}
-          SHA: ${{ steps.upstream.outputs.sha }}
+          TAG: ${{ steps.panel.outputs.tag }}
+          SHA: ${{ steps.panel.outputs.sha }}
         run: |
           set -euo pipefail
           gh release create "$TAG" panel-dist.zip dist/manage.html \
             --repo "$GITHUB_REPOSITORY" \
             --latest \
             --title "Panel $TAG" \
-            --notes "Built from ${UPSTREAM_REPOSITORY%.git}@$SHA ($UPSTREAM_BRANCH)."
+            --notes "Built from ${GITHUB_REPOSITORY}@$SHA (${PANEL_BRANCH})."
 
       - name: Report the published revision
         if: steps.exists.outputs.published == 'true'
-        run: echo "${{ steps.upstream.outputs.tag }} is already released; nothing to do."
+        run: echo "${{ steps.panel.outputs.tag }} is already released; nothing to do."
