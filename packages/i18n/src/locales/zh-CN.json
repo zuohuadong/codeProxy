@@ -2865,7 +2865,21 @@
     "proxy_change_warning": "之后修改地址、停用或删除这条代理，会立即影响被授权租户里所有选用它的账号。",
     "auth_change_warning": "之后修改、停用或删除这个账号，会同步影响被授权的租户。",
     "proxy_revoke_warning": "取消后，被授权租户里选用这条代理的账号会立即失去它，改为直接出网（除非它们有同 ID 的自有代理）。",
-    "auth_revoke_warning": "取消后，被授权租户的请求不会再调度到这个账号。"
+    "auth_revoke_warning": "取消后，被授权租户的请求不会再调度到这个账号。",
+    "title_provider": "共享供应商「{{name}}」",
+    "provider_point_schedule": "密钥直接参与这些租户的请求调度，用量计入发起请求的租户。",
+    "provider_point_runtime": "密钥只有一份；之后轮换、停用或删除，被授权租户同步生效，不需要各自改配置。",
+    "provider_point_hidden": "租户只看得到名称、模型和脱敏后的端点，看不到密钥，也不能编辑、测试或删除。",
+    "provider_change_warning": "之后修改、停用或删除这个条目，会立即影响被授权租户里所有用到它的请求。",
+    "provider_revoke_warning": "取消后，被授权租户的请求不会再使用这个条目（除非它们有同 ID 的自有条目）。",
+    "shared_section_title": "平台共享",
+    "shared_section_desc": "系统租户共享给本租户的条目，只读。",
+    "shared_badge": "平台共享",
+    "shared_badge_tooltip": "由系统租户共享，只读；密钥由平台维护。",
+    "share_provider_label": "共享设置：{{name}}",
+    "sharing_saved": "已更新「{{name}}」的共享设置",
+    "sharing_cleared": "已取消共享「{{name}}」",
+    "shared_key_entries": "{{count}} 个密钥条目"
   },
   "image_generation": {
     "title": "生图模型",

@@ -2869,7 +2869,21 @@
     "proxy_change_warning": "Changing, disabling or deleting this proxy later immediately affects every account in the granted tenants that uses it.",
     "auth_change_warning": "Changing, disabling or deleting this account later affects the granted tenants as well.",
     "proxy_revoke_warning": "Once unshared, accounts in those tenants that use this proxy lose it at once and connect directly (unless they have their own proxy with the same ID).",
-    "auth_revoke_warning": "Once unshared, requests from those tenants are no longer routed to this account."
+    "auth_revoke_warning": "Once unshared, requests from those tenants are no longer routed to this account.",
+    "title_provider": "Share provider \"{{name}}\"",
+    "provider_point_schedule": "The key serves these tenants' requests directly; usage counts toward the tenant that sent the request.",
+    "provider_point_runtime": "There is one key; rotating, disabling or deleting it later applies to the granted tenants at once, with no config change on their side.",
+    "provider_point_hidden": "Tenants see only its name, models and a redacted endpoint — never the key — and can't edit, test or delete it.",
+    "provider_change_warning": "Changing, disabling or deleting this entry later immediately affects every request in the granted tenants that uses it.",
+    "provider_revoke_warning": "Once unshared, requests from those tenants stop using this entry (unless they have their own entry with the same ID).",
+    "shared_section_title": "Shared by platform",
+    "shared_section_desc": "Entries the system tenant shares with this tenant. Read-only.",
+    "shared_badge": "Platform shared",
+    "shared_badge_tooltip": "Shared by the system tenant; read-only, the key is maintained by the platform.",
+    "share_provider_label": "Sharing settings: {{name}}",
+    "sharing_saved": "Sharing updated for \"{{name}}\"",
+    "sharing_cleared": "Stopped sharing \"{{name}}\"",
+    "shared_key_entries": "{{count}} key entries"
   },
   "image_generation": {
     "title": "Image Models",

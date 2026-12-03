@@ -1,8 +1,12 @@
 import type { ReactNode } from "react";
 import type {
+  ResourceSharing,
   ProviderModel,
+  SharedProviderItem,
   ProviderSimpleConfig,
 } from "@code-proxy/api-client";
+import { SharingStatusBadge } from "@features/resource-sharing";
+import { SharedProvidersSection } from "./components/SharedProvidersSection";
 import { Card, entityCardGridClass, ScrollFade } from "@code-proxy/ui";
 import { ProviderCard, ProviderCardSkeleton } from "./ProviderCard";
 import { EmptyState } from "@code-proxy/ui";
@@ -89,6 +93,10 @@ export function ProviderKeyListCard({
   showExcludedModels = true,
   renderMetricsExtra,
   displayOrder,
+  sharing,
+  onShare,
+  sharingTenantNames,
+  sharedItems,
 }: {
   items: ProviderSimpleConfig[];
   loading?: boolean;
@@ -129,6 +137,13 @@ export function ProviderKeyListCard({
    * showing another's usage. Omit to render in configured order.
    */
   displayOrder?: readonly number[];
+  /** 平台共享设置（系统租户视角）；有条目被共享时卡片标题旁显示徽标。 */
+  sharing?: (item: ProviderSimpleConfig, index: number) => ResourceSharing | null;
+  /** 打开共享设置；只在平台管理员处于系统租户视角时由页面传入。 */
+  onShare?: (item: ProviderSimpleConfig, index: number) => void;
+  sharingTenantNames?: ReadonlyMap<string, string>;
+  /** 平台共享给本租户的同类条目（被授权租户视角），只读，排在列表下方。 */
+  sharedItems?: SharedProviderItem[];
 }) {
   const { t } = useTranslation();
   const auth = useOptionalAuth();
@@ -140,6 +155,7 @@ export function ProviderKeyListCard({
   const showSkeleton = loading && items.length === 0;
 
   return (
+    <>
     // No add button here: the page toolbar already exposes the same
     // openKeyEditor(tab, null) action, and two of them on one screen just made
     // the header noisier.
@@ -206,9 +222,16 @@ export function ProviderKeyListCard({
                 : null;
             // Built up front so the header only renders a badge row when there
             // is a badge to put in it.
+            const itemSharing = sharing?.(item, idx) ?? null;
             const headerBadges =
-              item.id || latencyEntry ? (
+              item.id || latencyEntry || itemSharing ? (
                 <>
+                  {itemSharing ? (
+                    <SharingStatusBadge
+                      sharing={itemSharing}
+                      tenantNames={sharingTenantNames}
+                    />
+                  ) : null}
                   {item.id ? <ProviderIdCopyButton id={item.id} /> : null}
                   {latencyEntry && checkLatency ? (
                     <ProviderLatencyButton
@@ -243,6 +266,7 @@ export function ProviderKeyListCard({
                 }
                 onEdit={canWrite ? () => onEdit(idx) : undefined}
                 onDelete={canWrite ? () => onDelete(idx) : undefined}
+                onShare={onShare ? () => onShare(item, idx) : undefined}
                 headerExtra={headerBadges}
                 headerActions={
                   canTest && renderMetricsExtra
@@ -351,5 +375,7 @@ export function ProviderKeyListCard({
         </ScrollFade>
       )}
     </Card>
+    <SharedProvidersSection items={sharedItems ?? []} />
+    </>
   );
 }
