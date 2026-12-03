@@ -219,4 +219,45 @@ describe("update progress transport", () => {
     await new Promise((resolve) => globalThis.setTimeout(resolve, 300));
     expect(mocks.events.mock.calls.length).toBeLessThanOrEqual(callsAtUnsubscribe + 1);
   });
+
+  /**
+   * A node without an updater sidecar (any native install) answers every progress
+   * request with 503 `updater_unavailable`. Backing off still means one failed
+   * request per idle interval forever, plus a console error per open tab, so the
+   * transport has to stop rather than keep asking a question with a fixed answer.
+   */
+  test("stops for good when the node reports updater_unavailable", async () => {
+    const unavailable = { status: 503, payload: { error: "updater_unavailable" } };
+    mocks.progress.mockRejectedValue(unavailable);
+    mocks.events.mockRejectedValue(unavailable);
+
+    const unsubscribe = subscribeUpdateProgress(() => {});
+    await until(() => mocks.progress.mock.calls.length >= 1);
+
+    const polledAtHalt = mocks.progress.mock.calls.length;
+    const streamedAtHalt = mocks.events.mock.calls.length;
+    await new Promise((resolve) => globalThis.setTimeout(resolve, 800));
+
+    expect(mocks.progress.mock.calls.length).toBe(polledAtHalt);
+    expect(mocks.events.mock.calls.length).toBe(streamedAtHalt);
+    unsubscribe();
+  });
+
+  /**
+   * A bare 503 is how a proxy in front of a restarting container answers, and that
+   * one has to keep reconnecting — treating it as “no updater” would strand the
+   * modal exactly when an update is in progress.
+   */
+  test("keeps reconnecting on a 503 that is not updater_unavailable", async () => {
+    mocks.progress.mockRejectedValue({ status: 503, payload: {} });
+    mocks.events.mockRejectedValue({ status: 503, payload: {} });
+
+    const unsubscribe = subscribeUpdateProgress(() => {});
+    // Idle reconnect starts at 3s, so a second stream attempt proves the transport
+    // kept going instead of halting on the status alone.
+    await until(() => mocks.events.mock.calls.length >= 2);
+
+    expect(mocks.progress.mock.calls.length).toBeGreaterThanOrEqual(1);
+    unsubscribe();
+  });
 });

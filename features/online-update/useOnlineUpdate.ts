@@ -50,6 +50,13 @@ export const useOnlineUpdate = ({ enabled }: { enabled: boolean }) => {
   const [applying, setApplying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  /**
+   * Whether this node has an updater to report progress from, as last reported by
+   * a check. `null` until a check has answered.
+   */
+  const [updaterAvailable, setUpdaterAvailable] = useState<boolean | null>(null);
+  /** True once a check has answered either way, so the stream is never opened on a guess. */
+  const [checkedOnce, setCheckedOnce] = useState(false);
 
   const checkingRef = useRef(false);
   // Set once a run has been observed, so a completed status from an unrelated
@@ -58,6 +65,12 @@ export const useOnlineUpdate = ({ enabled }: { enabled: boolean }) => {
 
   useEffect(() => {
     if (!enabled) return undefined;
+    // A node without an updater answers every progress request with 503
+    // `updater_unavailable` — a native install has no sidecar to talk to. Opening the
+    // stream there buys nothing but console errors, so wait for the check to say
+    // whether there is one, and stay quiet when there is not.
+    if (!checkedOnce) return undefined;
+    if (updaterAvailable === false) return undefined;
     return subscribeUpdateProgress((snapshot) => {
       setLink(snapshot.link);
       setStale(snapshot.stale);
@@ -86,7 +99,7 @@ export const useOnlineUpdate = ({ enabled }: { enabled: boolean }) => {
         setApplying(false);
       }
     });
-  }, [enabled]);
+  }, [checkedOnce, enabled, updaterAvailable]);
 
   const check = useCallback(
     async ({ silent = false }: { silent?: boolean } = {}) => {
@@ -99,6 +112,7 @@ export const useOnlineUpdate = ({ enabled }: { enabled: boolean }) => {
       try {
         const info = await updateApi.check();
         setCandidate(info);
+        setUpdaterAvailable(info.updater_available ?? null);
         return info;
       } catch (cause: unknown) {
         const message = cause instanceof Error ? cause.message : String(cause);
@@ -110,6 +124,9 @@ export const useOnlineUpdate = ({ enabled }: { enabled: boolean }) => {
       } finally {
         checkingRef.current = false;
         if (!silent) setChecking(false);
+        // A failed check leaves `updaterAvailable` unknown; opening the stream is then
+        // the safe choice, since it is how a panel opened mid-update still fills in.
+        setCheckedOnce(true);
       }
     },
     [],

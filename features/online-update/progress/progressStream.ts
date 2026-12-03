@@ -35,6 +35,12 @@ import { isRunningProgress } from "../model/updateModel";
  *
  * So the cadence follows what is actually happening: fast while a run is in flight
  * (the case the aggressive reconnect exists for), slow and backing off when idle.
+ *
+ * A node that reports `updater_unavailable` (no sidecar, or no updater token) is a
+ * third case, and backoff is not enough for it: nothing will ever change there, so
+ * every retry is a request that can only fail. The transport stops outright and
+ * leaves the UI to say so, instead of filling the console with 503s for as long as
+ * the tab stays open.
  */
 
 /**
@@ -119,11 +125,12 @@ let lastContactAt: number | null = null;
 let activeHintUntil = 0;
 let pollFailures = 0;
 /**
- * Set when the server refuses the operator outright. Retrying cannot change a
- * permission decision, and it was those retries — one refusal every two seconds
- * from every open tab — that buried the audit log.
+ * Set when retrying cannot change the answer: the server refused the operator
+ * outright (a 403), or this node has no updater to report progress at all. It was
+ * those retries — one refusal every two seconds from every open tab — that buried
+ * the audit log.
  */
-let refused = false;
+let halted = false;
 
 const now = () => Date.now();
 
@@ -140,6 +147,20 @@ const statusOf = (error: unknown): number =>
     : 0;
 
 const isRefusal = (error: unknown) => statusOf(error) === 403;
+
+/**
+ * Whether the backend answered "this node cannot update itself".
+ *
+ * The status alone is not enough: a reverse proxy in front of a restarting
+ * container answers 503 too, and that one must keep reconnecting. Only the
+ * backend's own `updater_unavailable` payload is terminal.
+ */
+const isUpdaterUnavailable = (error: unknown) => {
+  if (statusOf(error) !== 503) return false;
+  const payload = (error as { payload?: unknown } | null)?.payload;
+  const code = (payload as { error?: unknown } | null | undefined)?.error;
+  return code === "updater_unavailable";
+};
 
 const snapshot = (): UpdateProgressSnapshot => {
   const staleForMs = lastContactAt === null ? null : now() - lastContactAt;
@@ -225,7 +246,7 @@ const pollOnce = async (signal: AbortSignal) => {
     if (!signal.aborted) accept(progress, link === "live" ? "live" : "polling");
   } catch (error: unknown) {
     if (signal.aborted) return;
-    if (isRefusal(error)) {
+    if (isRefusal(error) || isUpdaterUnavailable(error)) {
       stopTransport();
       return;
     }
@@ -242,7 +263,7 @@ const startPolling = (signal: AbortSignal) => {
     if (signal.aborted) return;
     // Polling only covers the gap; while the stream is healthy it would be noise.
     if (link !== "live") await pollOnce(signal);
-    if (!signal.aborted && !refused) pollTimer = globalThis.setTimeout(tick, pollDelay());
+    if (!signal.aborted && !halted) pollTimer = globalThis.setTimeout(tick, pollDelay());
   };
   pollTimer = globalThis.setTimeout(tick, pollDelay());
 };
@@ -259,7 +280,7 @@ const stopPolling = () => {
  * whatever state was already rendered instead of watching it reset.
  */
 const stopTransport = () => {
-  refused = true;
+  halted = true;
   generation += 1;
   stopPolling();
   controller?.abort();
@@ -268,7 +289,7 @@ const stopTransport = () => {
 };
 
 const ensureStream = () => {
-  if (running || listeners.size === 0 || refused) return;
+  if (running || listeners.size === 0 || halted) return;
 
   const abort = new AbortController();
   const myGeneration = generation;
@@ -300,8 +321,9 @@ const ensureStream = () => {
         );
       } catch (error: unknown) {
         // Expected whenever the application container is recreated — unless the
-        // server refused the operator, which no amount of reconnecting fixes.
-        if (isRefusal(error)) {
+        // server refused the operator or has no updater at all, which no amount of
+        // reconnecting fixes.
+        if (isRefusal(error) || isUpdaterUnavailable(error)) {
           stopTransport();
           break;
         }
@@ -337,7 +359,7 @@ const teardown = () => {
   pollFailures = 0;
   // Cleared with the rest of the state: the next subscriber may be a different
   // session, and a sign-in with the permission must not inherit the refusal.
-  refused = false;
+  halted = false;
 };
 
 /** Subscribes to update progress. Returns an unsubscribe function. */
