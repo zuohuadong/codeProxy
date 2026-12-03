@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { Gauge } from "@code-proxy/ui/icons";
+import { useTranslation } from "react-i18next";
 import { QuotaBarSkeletonList } from "@features/quota-preview/QuotaBar";
 import type { QuotaProvider } from "@features/quota-preview/quota-fetch";
+import type { QuotaCredits, QuotaMenuRow } from "@features/quota-preview/quota-types";
 import { expectedQuotaSlotCount, type QuotaCardSlot } from "../hooks/quotaCardSlots";
 
 export interface AuthFileCardQuotaProps {
@@ -22,6 +24,14 @@ export interface AuthFileCardQuotaProps {
   ) => ReactNode;
   /** Shown when the account has no quota to report and nothing is running. */
   emptyLabel: string;
+  /**
+   * Remaining provider credits. Rendered under the bars because that is where
+   * an operator looks when the plan windows are spent: Codex keeps working on
+   * credits after the weekly limit is gone.
+   */
+  credits?: QuotaCredits;
+  /** The provider's own usage menu, used for the credits line's tooltip. */
+  menuRows?: QuotaMenuRow[];
 }
 
 /**
@@ -41,11 +51,53 @@ export function AuthFileCardQuota({
   dense,
   renderQuotaBar,
   emptyLabel,
+  credits,
+  menuRows,
 }: AuthFileCardQuotaProps) {
+  const { t } = useTranslation();
+  const creditsHint = menuRows?.find((row) => /credit/i.test(row.label))?.hover;
+  const showCredits =
+    Boolean(credits) &&
+    Boolean(credits?.unlimited || credits?.hasBalance || credits?.hasCredits);
+  // Codex answers with a weekly-only plan for some accounts. Saying so is less
+  // confusing than a card that looks like the 5-hour bar failed to load.
+  const showWeeklyOnlyNote =
+    provider === "codex" &&
+    slots.length > 0 &&
+    !slots.some((slot) => (slot.item?.windowSeconds ?? 0) < 7 * 24 * 60 * 60);
+  const creditsLine = showCredits ? (
+    <div
+      className="flex items-center justify-between gap-2 text-xs"
+      data-testid="auth-file-card-credits"
+      title={creditsHint}
+    >
+      <span className="text-slate-500 dark:text-white/55">{t("auth_files.credits_label")}</span>
+      <span className="font-medium tabular-nums text-slate-700 dark:text-white/80">
+        {credits?.unlimited
+          ? t("auth_files.credits_unlimited")
+          : credits?.hasBalance
+            ? new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(
+                credits.balance,
+              )
+            : t("auth_files.credits_available")}
+      </span>
+    </div>
+  ) : null;
+  const weeklyOnlyLine = showWeeklyOnlyNote ? (
+    <p
+      className="text-[11px] leading-4 text-slate-400 dark:text-white/40"
+      data-testid="auth-file-card-credits-weekly-only"
+    >
+      {t("auth_files.codex_weekly_only")}
+    </p>
+  ) : null;
+
   if (slots.length > 0) {
     return (
       <div className={dense ? "space-y-2" : "space-y-3"} aria-busy={probing || undefined}>
         {slots.map((slot) => renderQuotaBar(slot.label, slot.item, dense, slot.hint))}
+        {creditsLine}
+        {weeklyOnlyLine}
       </div>
     );
   }
@@ -82,6 +134,7 @@ export function AuthFileCardQuota({
         <Gauge size={dense ? 14 : 16} strokeWidth={1.5} />
       </div>
       <p className="text-xs font-medium text-slate-500 dark:text-white/50">{emptyLabel}</p>
+      {creditsLine}
     </div>
   );
 }

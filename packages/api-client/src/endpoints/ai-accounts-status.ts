@@ -104,6 +104,35 @@ const normalizeUsageSummary = (value: unknown): AiAccountUsageSummaryDto | null 
   };
 };
 
+const normalizeCredits = (value: unknown): AiAccountLatestStatusDto["credits"] => {
+  if (!isRecord(value)) return undefined;
+  const balance = toFiniteNumber(value.balance);
+  const hasUnlimited = value.unlimited === true;
+  const hasCredits = value.has_credits === true || value.hasCredits === true;
+  if (balance === null && !hasUnlimited && !hasCredits) return undefined;
+  return {
+    balance: balance ?? 0,
+    // The backend never invents a balance; it says whether it has one.
+    has_balance: value.has_balance === true || value.hasBalance === true || balance !== null,
+    has_credits: hasCredits,
+    unlimited: hasUnlimited,
+  };
+};
+
+const normalizeMenuRows = (
+  value: unknown,
+): NonNullable<AiAccountLatestStatusDto["menu_rows"]> | undefined => {
+  if (!Array.isArray(value)) return undefined;
+  const rows = value.flatMap((row) => {
+    if (!isRecord(row)) return [];
+    const label = normalizeString(row.label) ?? "";
+    const text = normalizeString(row.value) ?? "";
+    if (!label && !text) return [];
+    return [{ label, value: text, hover: normalizeString(row.hover) ?? undefined }];
+  });
+  return rows.length > 0 ? rows : undefined;
+};
+
 /** Authoritative backend: restriction_summary is a plain string. */
 const normalizeRestrictionSummary = (value: unknown): string | null => {
   if (typeof value === "string") return normalizeString(value);
@@ -210,6 +239,8 @@ export const normalizeAccountStatusView = (
     reset_credit_expirations: normalizeResetCreditExpirations(
       value.reset_credit_expirations ?? value.resetCreditExpirations,
     ),
+    credits: normalizeCredits(value.credits),
+    menu_rows: normalizeMenuRows(value.menu_rows ?? value.menuRows),
     upstream_checked_at: normalizeString(
       value.upstream_checked_at ?? value.upstreamCheckedAt,
     ),

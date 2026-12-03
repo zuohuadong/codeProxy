@@ -1519,6 +1519,8 @@ export function AuthFilesFilesTab({
                         dense={denseCards}
                         renderQuotaBar={renderQuotaBar}
                         emptyLabel={t("auth_files.quota_unavailable")}
+                        credits={quotaByFileName[file.name]?.credits}
+                        menuRows={quotaByFileName[file.name]?.menuRows}
                       />
                     </EntityCard>
                   );
