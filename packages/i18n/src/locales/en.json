@@ -3369,7 +3369,8 @@
     "additional_weekly": "{{name}}: Weekly",
     "base_quota": "Base Quota",
     "trial_quota": "Trial Quota",
-    "subscription": "Subscription"
+    "subscription": "Subscription",
+    "code_month": "Code: monthly"
   },
   "m_system": {
     "title": "System Info",

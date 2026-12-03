@@ -4147,7 +4147,8 @@
     "parse_xai_failed": "Не удалось разобрать квоту Grok",
     "empty_data": "Нет данных о квоте",
     "code_subscription": "Код: подписка",
-    "review_subscription": "Ревью: подписка"
+    "review_subscription": "Ревью: подписка",
+    "code_month": "Код: месяц"
   },
   "m_system": {
     "title": "Информация о системе",

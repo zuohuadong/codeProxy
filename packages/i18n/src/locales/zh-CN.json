@@ -3363,7 +3363,8 @@
     "additional_weekly": "{{name}}: 周",
     "base_quota": "基础额度",
     "trial_quota": "试用额度",
-    "subscription": "订阅"
+    "subscription": "订阅",
+    "code_month": "代码：月"
   },
   "m_system": {
     "title": "系统信息",
