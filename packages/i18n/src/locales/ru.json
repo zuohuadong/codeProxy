@@ -969,7 +969,7 @@
     "prefix_proxy_loading": "Загрузка файла авторизации...",
     "prefix_proxy_source_label": "JSON файла авторизации (предпросмотр)",
     "prefix_label": "Префикс (prefix)",
-    "proxy_url_label": "URL прокси (proxy_url)",
+    "proxy_url_label": "Адрес прокси (необязательно)",
     "proxy_id_label": "proxy_id (пул прокси)",
     "prefix_placeholder": "",
     "proxy_url_placeholder": "например: http://127.0.0.1:7890",
@@ -1313,7 +1313,6 @@
     "no_custom_tags": "Пока нет своих тегов — введите и нажмите Enter.",
     "display_tags_desc": "Отмеченные теги видны в списках и карточках; теги по умолчанию зависят от типа и тарифа.",
     "proxy_url_title": "Адрес прокси",
-    "proxy_url_label": "Адрес прокси (необязательно)",
     "proxy_url_fallback_hint": "Используется без привязки к пулу прокси; иначе — как запасной. Пусто — удалить.",
     "custom_tags_section": "Свои теги",
     "batch_delete_lead_one": "Будет удалён {{count}} AI-аккаунт ниже. Отменить нельзя.",
@@ -1359,7 +1358,11 @@
     "sharing_saved_batch": "Доступ обновлён для аккаунтов: {{count}}",
     "batch_delete_consequence_shared": "Среди них есть аккаунты с общим доступом ({{count}}) — другие арендаторы тоже их потеряют.",
     "status_error_banner_title": "Последняя проверка статуса не удалась",
-    "status_error_detail_label": "Подробности диагностики"
+    "status_error_detail_label": "Подробности диагностики",
+    "credits_label": "Кредиты",
+    "credits_unlimited": "Без ограничений",
+    "credits_available": "Доступно",
+    "codex_weekly_only": "Аккаунт сообщает только недельный лимит, без 5-часового окна"
   },
   "antigravity_quota": {
     "title": "Квота Antigravity",

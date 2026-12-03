@@ -728,7 +728,7 @@
     "prefix_proxy_loading": "Loading auth file...",
     "prefix_proxy_source_label": "Auth file JSON (preview)",
     "prefix_label": "prefix (optional)",
-    "proxy_url_label": "proxy_url (optional)",
+    "proxy_url_label": "Proxy address (optional)",
     "proxy_id_label": "proxy_id (proxy pool)",
     "prefix_placeholder": "e.g. team-a",
     "proxy_url_placeholder": "e.g. http://127.0.0.1:7890",
@@ -1211,7 +1211,6 @@
     "no_custom_tags": "No custom tags yet — type one and press Enter.",
     "display_tags_desc": "Checked tags appear in lists and cards; default tags come from the account type and plan.",
     "proxy_url_title": "Proxy address",
-    "proxy_url_label": "Proxy address (optional)",
     "proxy_url_fallback_hint": "Used when no proxy-pool entry is bound; otherwise it's the fallback. Leave empty to remove it.",
     "custom_tags_section": "Custom tags",
     "batch_delete_lead_one": "This deletes the AI account below. It can't be undone.",
@@ -1258,7 +1257,11 @@
     "batch_delete_consequence_shared_one": "{{count}} of them is shared with other tenants, who lose it too.",
     "batch_delete_consequence_shared_other": "{{count}} of them are shared with other tenants, who lose them too.",
     "status_error_banner_title": "Latest status probe failed",
-    "status_error_detail_label": "Diagnostic detail"
+    "status_error_detail_label": "Diagnostic detail",
+    "credits_label": "Credits",
+    "credits_unlimited": "Unlimited",
+    "credits_available": "Available",
+    "codex_weekly_only": "This account reports a weekly limit only, with no 5-hour window"
   },
   "antigravity_quota": {
     "title": "Antigravity Quota",

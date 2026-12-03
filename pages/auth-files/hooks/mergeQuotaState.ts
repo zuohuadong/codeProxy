@@ -66,6 +66,10 @@ export const mergeQuotaState = (
     resetCreditExpirations:
       incoming.resetCreditExpirations ??
       (resetCreditCountChanged ? undefined : previous.resetCreditExpirations),
+    // A payload without a credits object (older backend, or a provider that
+    // reports none) must not erase the balance already on screen.
+    credits: incoming.credits ?? previous.credits,
+    menuRows: incoming.menuRows ?? previous.menuRows,
     updatedAt: incoming.updatedAt ?? previous.updatedAt,
     error:
       incoming.error ?? (incoming.status === "error" ? previous.error : undefined),

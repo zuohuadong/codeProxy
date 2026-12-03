@@ -650,6 +650,13 @@ export interface AiAccountLatestStatusDto {
   /** Optional Codex reset-credit fields retained by backend. */
   reset_credit_count?: number | null;
   reset_credit_expirations?: string[];
+  /**
+   * Remaining provider credits (Codex `credits`). Absent from older backends,
+   * and from providers that do not report a balance at all.
+   */
+  credits?: AiAccountCreditsDto | null;
+  /** The provider's own usage menu rows, e.g. Weekly limit / Credits. */
+  menu_rows?: AiAccountMenuRowDto[];
   upstream_checked_at?: string | null;
   /**
    * When the quota payload itself was last confirmed. Lags upstream_checked_at
@@ -660,6 +667,20 @@ export interface AiAccountLatestStatusDto {
   expires_at?: string | null;
   version?: number | string | null;
   updated_at?: string | null;
+}
+
+export interface AiAccountCreditsDto {
+  balance: number;
+  /** False when the provider sent no balance, which is not the same as 0. */
+  has_balance: boolean;
+  has_credits: boolean;
+  unlimited: boolean;
+}
+
+export interface AiAccountMenuRowDto {
+  label: string;
+  value: string;
+  hover?: string;
 }
 
 /** GET /ai-accounts/status */

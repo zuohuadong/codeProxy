@@ -167,6 +167,19 @@ export const mapAccountStatusToQuotaState = (
         ? account.reset_credit_count
         : undefined,
     resetCreditExpirations: account.reset_credit_expirations,
+    credits: account.credits
+      ? {
+          balance: Number.isFinite(account.credits.balance) ? account.credits.balance : 0,
+          hasBalance: account.credits.has_balance === true,
+          hasCredits: account.credits.has_credits === true,
+          unlimited: account.credits.unlimited === true,
+        }
+      : undefined,
+    menuRows: Array.isArray(account.menu_rows)
+      ? account.menu_rows
+          .filter((row) => row && (row.label || row.value))
+          .map((row) => ({ label: row.label ?? "", value: row.value ?? "", hover: row.hover }))
+      : undefined,
     error: isError ? (errorMessage ?? "status_error") : undefined,
     errorCode: isError ? errorCode : undefined,
     errorDetail: isError ? errorDetail : undefined,

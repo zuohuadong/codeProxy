@@ -728,7 +728,7 @@
     "prefix_proxy_loading": "正在加载认证文件...",
     "prefix_proxy_source_label": "认证文件 JSON（预览）",
     "prefix_label": "prefix（可选）",
-    "proxy_url_label": "proxy_url（可选）",
+    "proxy_url_label": "代理地址（可选）",
     "proxy_id_label": "proxy_id（代理池）",
     "prefix_placeholder": "例如 team-a",
     "proxy_url_placeholder": "例如 http://127.0.0.1:7890",
@@ -1215,7 +1215,6 @@
     "no_custom_tags": "还没有自定义标签，输入后按回车添加。",
     "display_tags_desc": "勾选的标签会显示在列表和卡片上；默认标签来自账号类型与套餐。",
     "proxy_url_title": "代理地址",
-    "proxy_url_label": "代理地址（可选）",
     "proxy_url_fallback_hint": "没有绑定代理池时使用；绑定了代理池则作为它的回退。留空表示移除。",
     "custom_tags_section": "我的标签",
     "batch_delete_lead": "将删除下面 {{count}} 个 AI 账号，无法恢复。",
@@ -1258,7 +1257,11 @@
     "sharing_saved_batch": "已更新 {{count}} 个账号的共享设置",
     "batch_delete_consequence_shared": "其中 {{count}} 个账号共享给了其它租户，删除后那些租户也无法再使用。",
     "status_error_banner_title": "最近一次状态探测失败",
-    "status_error_detail_label": "排查细节"
+    "status_error_detail_label": "排查细节",
+    "credits_label": "积分",
+    "credits_unlimited": "无限",
+    "credits_available": "可用",
+    "codex_weekly_only": "该账号仅上报周额度，无 5 小时窗口"
   },
   "antigravity_quota": {
     "title": "Antigravity 额度",
