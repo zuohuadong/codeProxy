@@ -1362,7 +1362,12 @@
     "credits_label": "Кредиты",
     "credits_unlimited": "Без ограничений",
     "credits_available": "Доступно",
-    "codex_weekly_only": "Аккаунт сообщает только недельный лимит, без 5-часового окна"
+    "codex_weekly_only": "Аккаунт сообщает только недельный лимит, без 5-часового окна",
+    "detail_models_toggle_hint": "Эти переключатели — флаг включения в библиотеке моделей арендатора: выключение скрывает модель для всех каналов арендатора, а не только для этого аккаунта.",
+    "detail_models_enabled": "{{model}} включена",
+    "detail_models_disabled": "{{model}} выключена",
+    "detail_models_toggle_failed": "Не удалось переключить модель",
+    "detail_models_toggle_aria": "Включить {{model}}"
   },
   "antigravity_quota": {
     "title": "Квота Antigravity",

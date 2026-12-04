@@ -7,6 +7,7 @@ import {
   EmptyState,
   Skeleton,
   TextInput,
+  ToggleSwitch,
   copyTextToClipboard,
 } from "@code-proxy/ui";
 import {
@@ -15,6 +16,7 @@ import {
   type AuthFileModelOwnerGroup,
 } from "@code-proxy/domain";
 import { groupModelsByProvider, shouldShowModelDisplayName } from "./modalHelpers";
+import { useModelConfigToggles } from "../../hooks/useModelConfigToggles";
 
 interface AuthFileDetailModelsTabProps {
   detailFile: AuthFileItem;
@@ -47,6 +49,7 @@ export function AuthFileDetailModelsTab({
   const [query, setQuery] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
+  const modelToggles = useModelConfigToggles(detailFile.name);
 
   useEffect(() => {
     setQuery("");
@@ -134,6 +137,18 @@ export function AuthFileDetailModelsTab({
         </Button>
       </div>
 
+      {modelToggles.loaded && modelToggles.enabledById.size > 0 ? (
+        <p className="text-xs text-sn-label3" data-testid="auth-file-models-toggle-hint">
+          {t("auth_files.detail_models_toggle_hint")}
+        </p>
+      ) : null}
+
+      {modelToggles.error ? (
+        <p className="text-xs text-sn-danger" role="alert">
+          {modelToggles.error}
+        </p>
+      ) : null}
+
       {usesMappedModelOwner ? (
         <p className="border-b border-sn-line pb-2.5 text-xs text-sn-label2">
           {mappedModelOwnerGroup
@@ -207,57 +222,70 @@ export function AuthFileDetailModelsTab({
                   const isCopied = copiedId === model.id;
 
                   return (
-                    <button
+                    <div
                       key={model.id}
-                      type="button"
-                      onClick={() => void handleCopyModel(model.id)}
-                      title={
-                        isCopied
-                          ? t("common.copied", { defaultValue: "已复制" })
-                          : `${t("auth_files.detail_copy_model")}: ${model.id}`
-                      }
-                      aria-label={
-                        isCopied
-                          ? t("common.copied", { defaultValue: "已复制" })
-                          : `${model.id} · ${t("auth_files.detail_copy_model")}`
-                      }
                       data-model-id={model.id}
-                      className="sn-textbtn group flex min-w-0 w-full items-center justify-between gap-2 rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors hover:border-sn-line hover:bg-sn-hover active:scale-[0.99]"
+                      className="group flex min-w-0 w-full items-center gap-2 rounded-lg border border-transparent px-2.5 py-1.5 transition-colors hover:border-sn-line hover:bg-sn-hover"
                     >
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-mono text-xs font-medium text-sn-label">
-                          {model.id}
-                        </span>
-                        {showAlias && model.display_name ? (
-                          <span className="mt-0.5 block truncate text-2xs text-sn-label3">
-                            {model.display_name}
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyModel(model.id)}
+                        title={
+                          isCopied
+                            ? t("common.copied", { defaultValue: "已复制" })
+                            : `${t("auth_files.detail_copy_model")}: ${model.id}`
+                        }
+                        aria-label={
+                          isCopied
+                            ? t("common.copied", { defaultValue: "已复制" })
+                            : `${model.id} · ${t("auth_files.detail_copy_model")}`
+                        }
+                        className="sn-textbtn flex min-w-0 flex-1 items-center justify-between gap-2 rounded-md px-0 py-0.5 text-left"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-mono text-xs font-medium text-sn-label">
+                            {model.id}
                           </span>
-                        ) : null}
-                      </span>
+                          {showAlias && model.display_name ? (
+                            <span className="mt-0.5 block truncate text-2xs text-sn-label3">
+                              {model.display_name}
+                            </span>
+                          ) : null}
+                        </span>
 
-                      <span className="flex shrink-0 items-center gap-1.5">
-                        {isExcluded ? (
-                          <span className="inline-flex items-center gap-1 text-2xs font-medium text-sn-warning">
-                            <span
-                              aria-hidden="true"
-                              className="size-1.5 rounded-full bg-sn-warning"
-                            />
-                            {t("auth_files.oauth_excluded")}
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          {isExcluded ? (
+                            <span className="inline-flex items-center gap-1 text-2xs font-medium text-sn-warning">
+                              <span
+                                aria-hidden="true"
+                                className="size-1.5 rounded-full bg-sn-warning"
+                              />
+                              {t("auth_files.oauth_excluded")}
+                            </span>
+                          ) : null}
+                          <span
+                            aria-hidden="true"
+                            className={[
+                              "inline-flex size-5 items-center justify-center rounded text-sn-label3 transition-opacity",
+                              isCopied
+                                ? "text-sn-success opacity-100"
+                                : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
+                            ].join(" ")}
+                          >
+                            {isCopied ? <Check size={13} /> : <Copy size={13} />}
                           </span>
-                        ) : null}
-                        <span
-                          aria-hidden="true"
-                          className={[
-                            "inline-flex size-5 items-center justify-center rounded text-sn-label3 transition-opacity",
-                            isCopied
-                              ? "text-sn-success opacity-100"
-                              : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
-                          ].join(" ")}
-                        >
-                          {isCopied ? <Check size={13} /> : <Copy size={13} />}
                         </span>
-                      </span>
-                    </button>
+                      </button>
+
+                      {modelToggles.enabledById.has(model.id.toLowerCase()) ? (
+                        <ToggleSwitch
+                          checked={modelToggles.enabledById.get(model.id.toLowerCase()) !== false}
+                          disabled={modelToggles.pendingId !== null}
+                          onCheckedChange={() => modelToggles.toggle(model.id)}
+                          ariaLabel={t("auth_files.detail_models_toggle_aria", { model: model.id })}
+                        />
+                      ) : null}
+                    </div>
                   );
                 })}
               </div>

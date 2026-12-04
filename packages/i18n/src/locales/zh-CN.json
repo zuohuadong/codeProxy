@@ -1261,7 +1261,12 @@
     "credits_label": "积分",
     "credits_unlimited": "无限",
     "credits_available": "可用",
-    "codex_weekly_only": "该账号仅上报周额度，无 5 小时窗口"
+    "codex_weekly_only": "该账号仅上报周额度，无 5 小时窗口",
+    "detail_models_toggle_hint": "这里的开关就是租户模型库的启用状态：关掉后该租户所有渠道都不再提供这个模型，不只是当前账号。",
+    "detail_models_enabled": "已启用 {{model}}",
+    "detail_models_disabled": "已关闭 {{model}}",
+    "detail_models_toggle_failed": "切换模型开关失败",
+    "detail_models_toggle_aria": "启用 {{model}}"
   },
   "antigravity_quota": {
     "title": "Antigravity 额度",

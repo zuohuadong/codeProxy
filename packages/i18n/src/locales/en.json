@@ -1261,7 +1261,12 @@
     "credits_label": "Credits",
     "credits_unlimited": "Unlimited",
     "credits_available": "Available",
-    "codex_weekly_only": "This account reports a weekly limit only, with no 5-hour window"
+    "codex_weekly_only": "This account reports a weekly limit only, with no 5-hour window",
+    "detail_models_toggle_hint": "These switches are the tenant model library's enable flags: turning a model off hides it for every channel in this tenant, not just this account.",
+    "detail_models_enabled": "{{model}} enabled",
+    "detail_models_disabled": "{{model}} disabled",
+    "detail_models_toggle_failed": "Could not change the model switch",
+    "detail_models_toggle_aria": "Enable {{model}}"
   },
   "antigravity_quota": {
     "title": "Antigravity Quota",

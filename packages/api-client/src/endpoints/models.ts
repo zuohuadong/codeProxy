@@ -31,6 +31,12 @@ export type ModelConfigItem = {
   supports_vision?: boolean;
 };
 
+/**
+ * One stored model-config row, prices and all, as the API returns it.
+ * Used where the row is written back rather than displayed.
+ */
+export type ModelConfigRow = Record<string, unknown> & { id: string; enabled?: unknown };
+
 export type ModelOwnerPresetItem = {
   value: string;
   label: string;
@@ -360,6 +366,39 @@ export const modelsApi = {
 
   async getModelConfigs(scope: ModelConfigScope = "active") {
     return normalizeModelConfigResponse(await apiClient.get(`/model-configs?scope=${scope}`));
+  },
+
+  /**
+   * The same rows as getModelConfigs, before normalisation.
+   *
+   * PUT /model-configs/:id replaces the whole row, pricing included. A caller
+   * that only wants to flip `enabled` therefore has to send the row back
+   * untouched; rebuilding it from ModelConfigItem would drop the prices (the
+   * normalised type carries no pricing) and zero them in the catalog.
+   */
+  async getModelConfigRows(scope: ModelConfigScope = "active"): Promise<ModelConfigRow[]> {
+    const payload = await apiClient.get<Record<string, unknown>>(`/model-configs?scope=${scope}`);
+    const list = Array.isArray(payload?.data)
+      ? payload.data
+      : Array.isArray((payload as { models?: unknown })?.models)
+        ? ((payload as { models: unknown[] }).models ?? [])
+        : [];
+    return list.filter(
+      (item): item is ModelConfigRow =>
+        Boolean(item) && typeof item === "object" && Boolean(String((item as ModelConfigRow).id ?? "")),
+    );
+  },
+
+  /** Flips one model's `enabled` flag, sending the rest of the row back as-is. */
+  async setModelConfigEnabled(
+    row: ModelConfigRow,
+    enabled: boolean,
+    scope: ModelConfigScope = "active",
+  ): Promise<void> {
+    const id = String(row.id ?? "").trim();
+    if (!id) throw new Error("Model ID is required");
+    const qs = scope === "library" ? "?scope=library" : "";
+    await apiClient.put(`/model-configs/${encodeURIComponent(id)}${qs}`, { ...row, enabled });
   },
 
   async getModelOwnerPresets() {
