@@ -4148,7 +4148,9 @@
     "empty_data": "Нет данных о квоте",
     "code_subscription": "Код: подписка",
     "review_subscription": "Ревью: подписка",
-    "code_month": "Код: месяц"
+    "code_month": "Код: месяц",
+    "devin_daily": "Сегодня",
+    "devin_weekly": "На этой неделе"
   },
   "m_system": {
     "title": "Информация о системе",

@@ -3370,7 +3370,9 @@
     "base_quota": "Base Quota",
     "trial_quota": "Trial Quota",
     "subscription": "Subscription",
-    "code_month": "Code: monthly"
+    "code_month": "Code: monthly",
+    "devin_daily": "Today",
+    "devin_weekly": "This week"
   },
   "m_system": {
     "title": "System Info",

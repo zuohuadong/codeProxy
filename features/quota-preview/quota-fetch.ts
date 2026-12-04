@@ -30,6 +30,7 @@ export type QuotaProvider =
   | "antigravity"
   | "claude"
   | "codex"
+  | "devin"
   | "gemini-cli"
   | "kimi"
   | "kiro"
@@ -65,6 +66,9 @@ export const resolveQuotaProvider = (file: AuthFileItem): QuotaProvider | null =
   if ((provider === "anthropic" || provider === "claude") && isClaudeOAuthLikeFile(file))
     return "claude";
   if (provider === "codex") return "codex";
+  // The backend probes Devin's seat-management endpoint; without an entry here
+  // the card hid its refresh action and showed no quota at all.
+  if (provider === "devin" || provider === "cognition") return "devin";
   if (provider === "gemini-cli") return "gemini-cli";
   if (provider === "kimi") return "kimi";
   if (provider === "kiro") return "kiro";

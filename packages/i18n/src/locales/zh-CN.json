@@ -3364,7 +3364,9 @@
     "base_quota": "基础额度",
     "trial_quota": "试用额度",
     "subscription": "订阅",
-    "code_month": "代码：月"
+    "code_month": "代码：月",
+    "devin_daily": "今日额度",
+    "devin_weekly": "本周额度"
   },
   "m_system": {
     "title": "系统信息",
