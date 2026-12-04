@@ -85,7 +85,7 @@ export function AuthFileCardQuota({
   ) : null;
   const weeklyOnlyLine = showWeeklyOnlyNote ? (
     <p
-      className="text-[11px] leading-4 text-slate-400 dark:text-white/40"
+      className="text-2xs leading-4 text-slate-400 dark:text-white/40"
       data-testid="auth-file-card-credits-weekly-only"
     >
       {t("auth_files.codex_weekly_only")}

@@ -58,22 +58,15 @@ import { AuthFilesSelectionActionsMenu } from "./AuthFilesSelectionActionsMenu";
 import { AuthFilesSelectionToolbar } from "./AuthFilesSelectionToolbar";
 import { AuthFilesToolbarActions } from "./AuthFilesToolbarActions";
 import { formatResetCreditExpiry } from "../helpers/authFilesTabUtils";
+import {
+  FILTER_FIELD_CLASS,
+  FILTER_GRID_BASE,
+  FILTER_GRID_WITH_TAGS,
+  FILTER_GRID_WITHOUT_TAGS,
+  FILTER_LABEL_CLASS,
+} from "./authFilesFilterLayout";
 import { buildPastedAuthFiles } from "../helpers/pastedAuthFiles";
 
-const FILTER_LABEL_CLASS =
-  "truncate text-xs font-medium text-slate-600 dark:text-white/65";
-const FILTER_FIELD_CLASS = "min-w-0 space-y-2";
-// Column count has to track the number of fields actually rendered. A fixed
-// five-column track left an empty trailing cell whenever the tag filter was
-// absent, so the filter row stopped short while the action row below still ran
-// to the right edge — the two never lined up. Search keeps the last track in
-// both shapes so the row always ends flush.
-const FILTER_GRID_BASE =
-  "grid min-w-0 grid-cols-1 items-end gap-x-5 gap-y-3 sm:grid-cols-2";
-const FILTER_GRID_WITH_TAGS =
-  "xl:grid-cols-[repeat(4,minmax(0,1fr))_minmax(18rem,1.5fr)]";
-const FILTER_GRID_WITHOUT_TAGS =
-  "xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(18rem,1.5fr)]";
 const CARD_COLUMN_ANIMATION_MS = 240;
 const CARD_COLUMN_ANIMATION_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
 
