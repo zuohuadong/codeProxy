@@ -27,9 +27,11 @@ export interface ModelConfigToggles {
  * rather than implying it is scoped to this account.
  *
  * Rows are kept raw and PUT back untouched apart from `enabled`, so prices and
- * modalities survive the round trip. A model with no library row gets no switch
- * at all; inventing a row from the provider catalog would create a price-less
- * entry and blank its cost.
+ * modalities survive the round trip. The list is read with scope=all rather
+ * than scope=active: active drops the vendor-synced openrouter/seed rows that
+ * enabled Devin catalog models live in, which left most rows without a switch.
+ * A model with no library row still gets no switch; inventing a row from the
+ * provider catalog would create a price-less entry and blank its cost.
  */
 export function useModelConfigToggles(detailFileKey: string | null): ModelConfigToggles {
   const { t } = useTranslation();
@@ -46,7 +48,7 @@ export function useModelConfigToggles(detailFileKey: string | null): ModelConfig
     setLoading(true);
     setLoaded(false);
     void modelsApi
-      .getModelConfigRows("active")
+      .getModelConfigRows("all")
       .then((list) => {
         if (cancelled) return;
         setRows(new Map(list.map((row) => [keyOf(row.id), row] as const)));
