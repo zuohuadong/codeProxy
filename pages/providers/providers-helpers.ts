@@ -176,6 +176,8 @@ export type ProviderKeyDraft = {
   headersEntries: KeyValueEntry[];
   modelEntries: ModelEntryDraft[];
   skipAnthropicProcessing: boolean;
+  upstreamRequestCompression: "follow" | "on" | "off";
+  streamFunctionCallArguments: boolean;
   coolingMode: CoolingMode;
 };
 
@@ -189,6 +191,10 @@ export const buildModelEntries = (
     alias: model.alias ?? "",
     priorityText: model.priority !== undefined ? String(model.priority) : "",
     testModel: model.testModel ?? "",
+    maxContextLengthText:
+      model.maxContextLength !== undefined && model.maxContextLength > 0
+        ? String(model.maxContextLength)
+        : "",
   }));
 };
 
@@ -213,12 +219,23 @@ export const commitModelEntries = (
     }
 
     const testModel = draft.testModel.trim();
+    const maxCtxText = (draft.maxContextLengthText ?? "").trim();
+    const maxContextLength = maxCtxText !== "" ? Number(maxCtxText) : undefined;
+    if (
+      maxContextLength !== undefined &&
+      (!Number.isFinite(maxContextLength) || maxContextLength < 0)
+    ) {
+      return { error: `Model ${name} max-context-length must be a positive integer` };
+    }
 
     models.push({
       name,
       ...(alias && alias !== name ? { alias } : {}),
       ...(priority !== undefined ? { priority } : {}),
       ...(testModel ? { testModel } : {}),
+      ...(maxContextLength && maxContextLength > 0
+        ? { maxContextLength: Math.floor(maxContextLength) }
+        : {}),
     });
   }
 
@@ -263,6 +280,13 @@ export const buildProviderKeyDraft = (
     headersEntries: recordToKeyValueEntries(input?.headers),
     modelEntries: buildModelEntries(input?.models),
     skipAnthropicProcessing: input?.skipAnthropicProcessing ?? false,
+    upstreamRequestCompression:
+      input?.upstreamRequestCompression === true
+        ? "on"
+        : input?.upstreamRequestCompression === false
+          ? "off"
+          : "follow",
+    streamFunctionCallArguments: input?.streamFunctionCallArguments === true,
     coolingMode: coolingModeFromOverride(input?.disableCooling),
   };
 };

@@ -55,6 +55,7 @@ describe("providers helpers", () => {
         alias: "opus",
         priorityText: "10",
         testModel: "probe-model",
+        maxContextLengthText: "",
       },
     ]);
     expect(draft.skipAnthropicProcessing).toBe(true);

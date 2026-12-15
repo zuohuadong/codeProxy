@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type {
   BedrockProviderConfig,
+  Sub2ApiKeyConfig,
   OpenAIProvider,
   ProviderApiKeyEntry,
   ProviderModel,
@@ -11,6 +12,7 @@ import {
   serializeClineKey,
   serializeCommandCodeKey,
   serializeGeminiKey,
+  serializeMetaKey,
   serializeModels,
   serializeOllamaCloudKey,
   serializeOpenAIProvider,
@@ -23,12 +25,19 @@ import {
   CLINE_KEY_WIRE_KEYS,
   COMMAND_CODE_KEY_WIRE_KEYS,
   GEMINI_KEY_WIRE_KEYS,
+  META_KEY_WIRE_KEYS,
   MODEL_WIRE_KEYS,
   OLLAMA_CLOUD_KEY_WIRE_KEYS,
   OPENAI_PROVIDER_WIRE_KEYS,
   OPENCODE_GO_KEY_WIRE_KEYS,
   PROVIDER_KEY_WIRE_KEYS,
+  SUB2API_MULTI_PROTOCOL_WIRE_KEYS,
+  TYPESAFE_KEY_WIRE_KEYS,
 } from "../provider-fields";
+import {
+  serializeSub2ApiMultiProtocolKey,
+  serializeTypeSafeKey,
+} from "../providers-sub2api";
 
 /**
  * 每个 serializer 的「负责的键」清单必须和它实际写出的键完全一致。
@@ -46,6 +55,7 @@ const MODEL: Required<ProviderModel> = {
   alias: "client-alias",
   priority: 2,
   testModel: "probe-model",
+  maxContextLength: 262144,
 };
 
 const ENTRY: Required<ProviderApiKeyEntry> = {
@@ -72,8 +82,12 @@ const SIMPLE: Required<ProviderSimpleConfig> = {
   visionFallbackModel: "vision-model",
   authCookie: "session=1",
   skipAnthropicProcessing: true,
+  upstreamRequestCompression: true,
+  streamFunctionCallArguments: true,
   disableCooling: true,
 };
+
+const SUB2_FULL: Required<Sub2ApiKeyConfig> = { ...SIMPLE, apiProtocol: "adaptive" };
 
 const BEDROCK_API_KEY: Required<BedrockProviderConfig> = {
   ...SIMPLE,
@@ -134,6 +148,21 @@ describe("serializer owned-key lists", () => {
       name: "serializeCommandCodeKey",
       written: () => keysOf(serializeCommandCodeKey(SIMPLE)),
       owned: COMMAND_CODE_KEY_WIRE_KEYS,
+    },
+    {
+      name: "serializeMetaKey",
+      written: () => keysOf(serializeMetaKey(SIMPLE)),
+      owned: META_KEY_WIRE_KEYS,
+    },
+    {
+      name: "serializeSub2ApiMultiProtocolKey (zhipu, deepseek, minimax)",
+      written: () => keysOf(serializeSub2ApiMultiProtocolKey(SUB2_FULL)),
+      owned: SUB2API_MULTI_PROTOCOL_WIRE_KEYS,
+    },
+    {
+      name: "serializeTypeSafeKey",
+      written: () => keysOf(serializeTypeSafeKey(SIMPLE)),
+      owned: TYPESAFE_KEY_WIRE_KEYS,
     },
     {
       name: "serializeBedrockKey (api-key and SigV4 credentials)",

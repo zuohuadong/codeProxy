@@ -8,10 +8,8 @@ import iconDeepseek from "@code-proxy/assets/icons/deepseek.svg";
 import iconGemini from "@code-proxy/assets/icons/gemini.svg";
 import iconGlm from "@code-proxy/assets/icons/glm.svg";
 import iconGrok from "@code-proxy/assets/icons/grok.svg";
-import iconIflow from "@code-proxy/assets/icons/iflow.svg";
 import iconKimiDark from "@code-proxy/assets/icons/kimi-dark.svg";
 import iconKimiLight from "@code-proxy/assets/icons/kimi-light.svg";
-import iconKiro from "@code-proxy/assets/icons/kiro.svg";
 import iconMinimax from "@code-proxy/assets/icons/minimax.svg";
 import iconOpenai from "@code-proxy/assets/icons/openai.svg";
 import iconQwen from "@code-proxy/assets/icons/qwen.svg";
@@ -31,9 +29,7 @@ const VENDOR_ICONS: Record<string, { light: string; dark: string }> = {
   kimi: { light: iconKimiLight, dark: iconKimiDark },
   codex: { light: iconCodex, dark: iconCodex },
   glm: { light: iconGlm, dark: iconGlm },
-  kiro: { light: iconKiro, dark: iconKiro },
   vertex: { light: iconVertex, dark: iconVertex },
-  iflow: { light: iconIflow, dark: iconIflow },
 };
 
 export function VendorIcon({ modelId, size = 14 }: { modelId: string; size?: number }) {

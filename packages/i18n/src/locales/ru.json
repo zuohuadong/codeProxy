@@ -705,7 +705,35 @@
     "openai_test_all_partial": "Тест завершен: {{success}} прошло, {{failed}} не прошло",
     "search_placeholder": "Поиск конфигураций (ключи, URL, модели...)",
     "search_empty_title": "Нет подходящих конфигураций",
-    "search_empty_desc": "Попробуйте другое ключевое слово или очистите поле поиска"
+    "search_empty_desc": "Попробуйте другое ключевое слово или очистите поле поиска",
+    "zhipu": {
+      "title": "Zhipu GLM",
+      "description": "Адаптивная мультипротокольная маршрутизация Chat Completions (Coding Plan v4), Responses и Anthropic для GLM-5.1 / GLM-4.7.",
+      "protocol_label": "Протокол апстрима"
+    },
+    "deepseek": {
+      "title": "DeepSeek",
+      "description": "Поддержка api.deepseek.com Chat Completions (с сохранением reasoning_content) и Anthropic-совместимого протокола.",
+      "protocol_label": "Протокол апстрима"
+    },
+    "minimax": {
+      "title": "MiniMax",
+      "description": "Поддержка api.minimax.io / api.minimaxi.com Chat Completions, Responses, Anthropic и генерации изображений.",
+      "protocol_label": "Протокол апстрима"
+    },
+    "typesafe": {
+      "title": "TypeSafe / Jev",
+      "description": "Нативный непотоковый канал POST /v1/systemone (модель по умолчанию jev-latest, тариф $0.042/1M входных токенов).",
+      "endpoint_hint": "Публичный эндпоинт: POST /v1/systemone (404 для остальных путей)"
+    },
+    "sub2api_common": {
+      "add_key": "Добавить ключ",
+      "name_placeholder": "Имя канала (необязательно)",
+      "api_key_placeholder": "Введите API-ключ апстрима",
+      "base_url_placeholder": "Base URL апстрима (пусто — адрес по умолчанию)",
+      "prefix_placeholder": "Префикс модели (необязательно)",
+      "empty": "Ключи ещё не добавлены. Нажмите «Добавить ключ»."
+    }
   },
   "auth_files": {
     "title": "AI-аккаунты",
@@ -1367,7 +1395,34 @@
     "detail_models_enabled": "{{model}} включена",
     "detail_models_disabled": "{{model}} выключена",
     "detail_models_toggle_failed": "Не удалось переключить модель",
-    "detail_models_toggle_aria": "Включить {{model}}"
+    "detail_models_toggle_aria": "Включить {{model}}",
+    "v8_section_title": "Проверка доступности и параметры Codex",
+    "v8_field_saved": "Настройки учётных данных сохранены",
+    "renewal_state_label": "Статус продления",
+    "verify_probe_title": "Проверка запросом в 1 токен",
+    "verify_probe_desc": "Отправить изолированный пробный запрос на 1 токен напрямую через этот аккаунт.",
+    "verify_probe_btn": "Проверить",
+    "verify_probe_running": "Проверка…",
+    "verify_probe_ok": "Успешно · {{model}} · {{ms}} мс",
+    "verify_probe_failed": "Пробный запрос не прошёл",
+    "release_sticky_title": "Сброс привязки сессий",
+    "release_sticky_desc": "Онлайн-освобождение всех привязанных к этому аккаунту сессий без перезапуска.",
+    "release_sticky_btn": "Сбросить привязки",
+    "sticky_released_toast": "Привязки сессий для этого аккаунта сброшены",
+    "siwc_title": "Вторичный токен SIWC",
+    "siwc_desc": "Привязка токена Sign in with ChatGPT для маршрутизации запросов вне Codex CLI.",
+    "siwc_bind_btn": "Привязать SIWC",
+    "siwc_use_toggle": "Направлять трафик через SIWC",
+    "siwc_paste_hint": "После входа в браузере вставьте ссылку обратного вызова ниже:",
+    "siwc_bind_submitted": "Обратный вызов SIWC отправлен",
+    "siwc_bind_failed": "Не удалось выполнить привязку SIWC",
+    "siwc_status_off": "Не привязан",
+    "siwc_status_valid": "Активен",
+    "siwc_status_invalid": "Недействителен",
+    "codex_disable_image_gen_title": "Отключить генерацию изображений",
+    "codex_disable_image_gen_desc": "Удалять встроенные инструменты генерации изображений и пропускать /v1/images для этого аккаунта.",
+    "codex_http_to_ws_title": "Переводить HTTP в WebSocket",
+    "codex_http_to_ws_desc": "Преобразовывать запросы HTTP Responses этого аккаунта в транспорт WebSocket."
   },
   "antigravity_quota": {
     "title": "Квота Antigravity",
@@ -1504,24 +1559,6 @@
     "refresh_button": "Обновить квоту",
     "fetch_all": "Получить все",
     "remaining_amount": "Осталось {{count}}"
-  },
-  "kiro_quota": {
-    "title": "Квота Kiro",
-    "empty_title": "Файлы авторизации Kiro отсутствуют",
-    "empty_desc": "Загрузите учётные данные Kiro, чтобы увидеть оставшуюся квоту.",
-    "idle": "Не загружено. Нажмите \"Обновить квоту\".",
-    "loading": "Загрузка квоты...",
-    "load_failed": "Не удалось загрузить квоту: {{message}}",
-    "missing_auth_index": "В файле авторизации отсутствует auth_index",
-    "empty": "Данные по квоте отсутствуют",
-    "suspended": "Аккаунт временно заблокирован",
-    "refresh_button": "Обновить квоту",
-    "fetch_all": "Получить все",
-    "subscription_label": "Подписка",
-    "base_quota": "Базовая квота",
-    "free_trial": "Пробный период",
-    "trial_active": "Активен",
-    "trial_expired": "Истёк"
   },
   "vertex_import": {
     "title": "Вход с Vertex JSON",
@@ -1704,17 +1741,8 @@
     "kimi_oauth_status_error": "Ошибка аутентификации:",
     "kimi_oauth_start_error": "Не удалось запустить Kimi OAuth:",
     "kimi_oauth_polling_error": "Не удалось проверить статус аутентификации:",
-    "qwen_oauth_title": "Qwen OAuth",
-    "qwen_oauth_button": "Начать вход Qwen",
-    "qwen_oauth_hint": "Выполните вход в сервис Qwen через поток авторизации устройства и автоматически получите/сохраните файлы авторизации.",
-    "qwen_oauth_url_label": "URL авторизации:",
     "qwen_open_link": "Открыть ссылку",
     "qwen_copy_link": "Скопировать ссылку",
-    "qwen_oauth_status_waiting": "Ожидание аутентификации...",
-    "qwen_oauth_status_success": "Аутентификация успешна!",
-    "qwen_oauth_status_error": "Ошибка аутентификации:",
-    "qwen_oauth_start_error": "Не удалось запустить Qwen OAuth:",
-    "qwen_oauth_polling_error": "Не удалось проверить статус аутентификации:",
     "oauth_callback_label": "Callback URL",
     "oauth_callback_placeholder": "http://localhost:1455/auth/callback?code=...&state=...",
     "oauth_callback_hint": "Режим удалённого браузера: после перенаправления провайдера на http://localhost:... скопируйте полный URL и отправьте его здесь.",
@@ -1726,34 +1754,6 @@
     "oauth_callback_status_success": "Callback URL отправлен, ожидаем аутентификацию...",
     "oauth_callback_status_error": "Не удалось отправить Callback URL:",
     "missing_state": "Не удалось получить параметр состояния аутентификации",
-    "iflow_oauth_title": "iFlow OAuth",
-    "iflow_oauth_button": "Начать вход iFlow",
-    "iflow_oauth_hint": "Выполните вход в сервис iFlow через OAuth и автоматически получите/сохраните файлы авторизации.",
-    "iflow_oauth_url_label": "URL авторизации:",
-    "iflow_open_link": "Открыть ссылку",
-    "iflow_copy_link": "Скопировать ссылку",
-    "iflow_oauth_status_waiting": "Ожидание аутентификации...",
-    "iflow_oauth_status_success": "Аутентификация успешна!",
-    "iflow_oauth_status_error": "Ошибка аутентификации:",
-    "iflow_oauth_start_error": "Не удалось запустить iFlow OAuth:",
-    "iflow_oauth_polling_error": "Не удалось проверить статус аутентификации:",
-    "iflow_cookie_title": "Вход iFlow по cookie",
-    "iflow_cookie_label": "Значение cookie:",
-    "iflow_cookie_placeholder": "Введите значение BXAuth, начиная с BXAuth=",
-    "iflow_cookie_hint": "Отправьте существующий cookie, чтобы завершить вход без открытия ссылки авторизации; файл учётных данных будет сохранён автоматически.",
-    "iflow_cookie_key_hint": "Примечание: сначала создайте ключ на платформе.",
-    "iflow_cookie_button": "Отправить вход по cookie",
-    "iflow_cookie_status_success": "Вход по cookie выполнен, учётные данные сохранены.",
-    "iflow_cookie_status_error": "Ошибка входа по cookie:",
-    "iflow_cookie_status_duplicate": "Дублирующая конфигурация:",
-    "iflow_cookie_start_error": "Не удалось отправить вход по cookie:",
-    "iflow_cookie_config_duplicate": "Такая конфигурация уже существует. Удалите файл и повторите, если хотите перезаписать.",
-    "iflow_cookie_required": "Сначала укажите значение cookie.",
-    "iflow_cookie_result_title": "Результат входа по cookie",
-    "iflow_cookie_result_email": "Аккаунт",
-    "iflow_cookie_result_expired": "Истекает",
-    "iflow_cookie_result_path": "Путь сохранения",
-    "iflow_cookie_result_type": "Тип",
     "remote_access_disabled": "Этот способ входа недоступен при удалённом доступе. Подключитесь с localhost.",
     "kiro_oauth_title": "Kiro OAuth",
     "kiro_oauth_hint": "Выполните вход в сервис Kiro через AWS SSO с помощью Builder ID или Identity Center (IDC) либо импортируйте refreshToken напрямую из Kiro IDE.",
@@ -1773,7 +1773,12 @@
     "kiro_token_import_button": "Импортировать токен",
     "kiro_token_required": "Сначала введите refreshToken",
     "kiro_token_import_success": "Токен Kiro успешно импортирован",
-    "kiro_token_import_error": "Не удалось импортировать токен Kiro:"
+    "kiro_token_import_error": "Не удалось импортировать токен Kiro:",
+    "kimi_ai_oauth_title": "Вход через Kimi.ai (глобальный)",
+    "kimi_ai_oauth_desc": "Авторизация через auth.kimi.ai для зарубежного тарифа Kimi Coding Plan (api.kimi.ai/coding).",
+    "xai_device_oauth_label": "Вход по коду устройства RFC 8628 (без локального колбэка)",
+    "xai_api_key_section": "API-ключи xAI (Grok)",
+    "interactions_api_key_section": "API-ключи Google Interactions"
   },
   "usage_stats": {
     "title": "Статистика использования",
@@ -3939,7 +3944,20 @@
         "day_many": "{{count}} дней",
         "day_other": "{{count}} дня"
       }
-    }
+    },
+    "sticky_rebind_on_label": "Политика перепривязки при сбоях",
+    "sticky_rebind_on_hint": "Определяет, при каких ошибках привязанная сессия переключается на другой аккаунт.",
+    "sticky_rebind_follow": "По глобальной настройке",
+    "sticky_rebind_any": "При любой временной ошибке (any)",
+    "sticky_rebind_quota": "Только при исчерпании квоты / 429 (quota)",
+    "sticky_rebind_never": "Строго удерживать привязку (never)",
+    "sticky_rebind_models_label": "Модели со строгой привязкой",
+    "sticky_rebind_models_hint": "Список моделей через запятую (без суффиксов размышления), которые не перепривязываются.",
+    "sticky_release_session_placeholder": "Введите session_id для сброса",
+    "sticky_release_session_btn": "Сбросить сессию",
+    "sticky_release_all_btn": "Сбросить все привязки",
+    "sticky_release_session_done": "Привязка указанной сессии сброшена",
+    "sticky_release_all_done": "Все привязки сессий сброшены онлайн"
   },
   "ui": {
     "loading": "Загрузка…",
@@ -4527,7 +4545,15 @@
     "import_removes_title_many": "Импорт удалит {{count}} конфигураций",
     "import_removes_title_other": "Импорт удалит {{count}} конфигураций",
     "import_removes_desc": "Конфигурации, которых нет в файле, будут удалены — они зачёркнуты ниже.",
-    "confirm_import_with_removals": "Импортировать и удалить {{count}}"
+    "confirm_import_with_removals": "Импортировать и удалить {{count}}",
+    "claude_gzip_label": "Gzip-сжатие тела запроса",
+    "claude_gzip_hint": "Сжимать запросы от 4 КБ к api.anthropic.com с автоматическим повтором без сжатия при 415/400.",
+    "claude_gzip_follow": "По глобальной настройке",
+    "claude_gzip_on": "Всегда включено",
+    "claude_gzip_off": "Всегда выключено",
+    "vertex_stream_func_args_label": "Потоковые аргументы функций",
+    "vertex_stream_func_args_hint": "Включить потоковую передачу аргументов вызова функций в Vertex AI.",
+    "vertex_max_context_placeholder": "Макс. контекст (опц.)"
   },
   "log_content": {
     "detail_label_request": "Запрос",
@@ -5041,7 +5067,11 @@
     "codex_oauth_admission_desc": "Действует только для OAuth-аккаунтов Codex с включённым параметром «Разрешать только официальные клиенты Codex». Пресеты — это фиксированные сигнатуры на стороне сервера; для Claude Code должны совпадать и Originator, и User-Agent.",
     "codex_oauth_admission_empty": "Сервер не предоставил фиксированных пресетов разрешённых клиентов.",
     "codex_oauth_admission_trace_hint": "Сначала проверяются пресеты уровня аккаунта, затем эти глобальные пресеты. При отказе в журнал записываются причина отказа и оба списка пресетов для трассировки.",
-    "no_match_found": "Совпадений не найдено"
+    "no_match_found": "Совпадений не найдено",
+    "toast_etag_conflict": "Конфигурация была изменена параллельно (конфликт ETag). Перезагрузите актуальный файл перед сохранением.",
+    "etag_conflict_title": "Конфликт параллельного изменения",
+    "etag_conflict_desc": "Файл config.yaml на сервере был обновлён другой сессией во время редактирования (HTTP 412). Перезагрузите актуальную конфигурацию, чтобы не потерять чужие изменения.",
+    "etag_conflict_reload": "Загрузить актуальный конфиг"
   },
   "auto_update": {
     "title": "Доступно обновление",
@@ -6568,14 +6598,6 @@
         "name": "Grok",
         "tagline": "Подписка SuperGrok / X Premium"
       },
-      "iflow": {
-        "name": "iFlow",
-        "tagline": "Аккаунт iFlow"
-      },
-      "qwen": {
-        "name": "Qwen",
-        "tagline": "Аккаунт Qwen · Qwen Code"
-      },
       "kimi": {
         "name": "Kimi",
         "tagline": "Аккаунт Kimi · Kimi Code"
@@ -6587,6 +6609,23 @@
       "auth_file": {
         "name": "Файлы авторизации",
         "tagline": "Готовые JSON-файлы, можно несколько сразу"
+      },
+      "copilot": {
+        "name": "GitHub Copilot",
+        "tagline": "Код устройства GitHub · модели Copilot"
+      },
+      "meta": {
+        "name": "Meta Muse",
+        "tagline": "Код устройства Meta · Muse Code / Ember"
+      },
+      "google_ultra": {
+        "name": "Google AI Ultra",
+        "tagline": "Аккаунт Google · персональная квота OAuth"
+      },
+      "kimi_ai": {
+        "name": "Kimi.ai (Global)",
+        "tagline": "Вход по коду устройства через auth.kimi.ai для api.kimi.ai/coding",
+        "summary": "Подтвердите код устройства аккаунтом Kimi.ai Global"
       }
     },
     "methods": {
@@ -6730,7 +6769,6 @@
       "iflow_step_2": "Откройте инструменты разработчика → Application → Cookies и выберите iflow.cn.",
       "iflow_step_3": "Скопируйте cookie целиком (в нём должен быть BXAuth) и вставьте ниже.",
       "iflow_label": "Cookie iFlow",
-      "iflow_placeholder": "BXAuth=…; …",
       "iflow_ok": "Есть токен сессии BXAuth",
       "iflow_missing_bxauth": "BXAuth не найден — обычно вы не вошли или скопировали cookie не полностью.",
       "iflow_submit": "Импортировать cookie",
@@ -6940,6 +6978,10 @@
       "codex": {
         "title": "Допуск клиентов Codex",
         "desc": "Какие ещё клиенты принимают аккаунты, разрешающие только официальный клиент Codex. Применяется сразу."
+      },
+      "codex_live": {
+        "title": "Медиа-реле Codex Live WebRTC",
+        "desc": "Встроенное медиа-реле Pion WebRTC для /v1/live и /v1/realtime/calls с поддержкой прокси аккаунтов, учётом токенов и фильтрацией слов."
       }
     },
     "fields": {
@@ -7126,6 +7168,35 @@
       "kimi_version": {
         "label": "X-Msh-Version",
         "desc": "По умолчанию 1.10.6."
+      },
+      "codex_live_enabled": {
+        "label": "Включить медиа-реле Pion WebRTC",
+        "desc": "Пересылает аудиопотоки Opus RTP и канал oai-events внутри процесса; при отключении используется прямой проброс SDP.",
+        "warning": "Включайте только на узлах с прямым публичным IP (DNS-only) и открытым диапазоном UDP-портов."
+      },
+      "codex_live_max_sessions": {
+        "label": "Макс. число одновременных сессий",
+        "desc": "Лимит активных голосовых WebRTC-сессий на этом узле (по умолчанию 32)."
+      },
+      "codex_live_public_ip": {
+        "label": "Публичный IP узла",
+        "desc": "Объявляется как ICE host-кандидат (NAT 1:1) для прямого подключения клиентов по UDP."
+      },
+      "codex_live_udp_port_min": {
+        "label": "Начальный UDP-порт",
+        "desc": "Нижняя граница пула UDP-портов для WebRTC (задаётся вместе с конечным портом)."
+      },
+      "codex_live_udp_port_max": {
+        "label": "Конечный UDP-порт",
+        "desc": "Верхняя граница пула UDP-портов; размер диапазона должен быть не менее max-sessions × 2."
+      },
+      "codex_live_disable_private_ips": {
+        "label": "Блокировать приватные удалённые IP",
+        "desc": "Отклоняет локальные и внутренние ICE-кандидаты клиентов для защиты от SSRF."
+      },
+      "codex_live_ice_servers": {
+        "label": "Серверы STUN / TURN",
+        "desc": "По одному URL (stun:, stuns:, turn:, turns:) на строку."
       }
     },
     "errors": {
@@ -7138,7 +7209,12 @@
       "summary_few": "{{count}} настройки нужно исправить — они отмечены.",
       "summary_many": "{{count}} настроек нужно исправить — они отмечены.",
       "summary_other": "{{count}} настроек нужно исправить — они отмечены.",
-      "proxy_url": "Адрес прокси неполный или протокол не поддерживается"
+      "proxy_url": "Адрес прокси неполный или протокол не поддерживается",
+      "public_ip": "Введите корректный IPv4 или IPv6 адрес",
+      "ice_servers": "Каждая строка должна начинаться со stun:, stuns:, turn: или turns: без пробелов",
+      "udp_port_pair": "Начальный и конечный UDP-порты должны быть указаны оба или оставлены пустыми",
+      "udp_port_order": "Конечный порт не может быть меньше начального",
+      "udp_port_capacity": "Для заданного лимита сессий требуется минимум {{required}} UDP-портов"
     },
     "payload": {
       "default": {
@@ -7206,10 +7282,28 @@
           "default-raw": "Дополнять параметры (сырой JSON)",
           "override": "Принудительные параметры",
           "override-raw": "Принудительные параметры (сырой JSON)",
-          "filter": "Удалять параметры"
+          "filter": "Удалять параметры",
+          "replace": "Замена текста (replace)"
         },
         "dropped": "{{section}}: правило {{n}} не выполнялось — значение {{param}} не является корректным JSON, и при сохранении правило будет отброшено",
-        "body_after": "Полное тело после правил"
+        "body_after": "Полное тело после правил",
+        "param_replaced": "Заменено"
+      },
+      "replace": {
+        "title": "Замена текста и регулярных выражений",
+        "desc": "Последовательная замена подстрок или регулярных выражений RE2 по роли сообщения или путям JSON.",
+        "target_mode": "Способ выбора цели",
+        "target_role": "По роли сообщения",
+        "target_paths": "По путям JSON",
+        "paths_label": "Целевые пути JSON (через запятую)",
+        "role_label": "Роль сообщения",
+        "all_messages": "Все сообщения этой роли",
+        "items_label": "Список замен (по порядку)",
+        "mode_literal": "Текст",
+        "mode_regex": "Регулярное RE2",
+        "from_placeholder": "Исходный текст",
+        "pattern_placeholder": "Шаблон RE2",
+        "to_placeholder": "Заменить на"
       }
     },
     "groups_label": "Группы настроек",

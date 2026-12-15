@@ -7,7 +7,9 @@ describe("resolveAccountProvider", () => {
     expect(resolveAccountProvider("gemini")).toBe("gemini-cli");
     expect(resolveAccountProvider("grok")).toBe("xai");
     expect(resolveAccountProvider("vertex")).toBe("vertex");
-    expect(resolveAccountProvider(" IFLOW ")).toBe("iflow");
+    expect(resolveAccountProvider("google-ultra")).toBe("google-ultra");
+    expect(resolveAccountProvider("copilot")).toBe("copilot");
+    expect(resolveAccountProvider("meta")).toBe("meta");
   });
 
   test("defaults to Codex for all and unknown filters", () => {

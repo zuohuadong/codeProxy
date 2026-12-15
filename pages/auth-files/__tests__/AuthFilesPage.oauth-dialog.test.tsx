@@ -20,7 +20,6 @@ const mocks = vi.hoisted(() => ({
   startAuth: vi.fn(async () => ({ url: "", state: "" })),
   getAuthStatus: vi.fn(async () => ({ status: "waiting" })),
   submitCallback: vi.fn(async () => ({})),
-  iflowCookieAuth: vi.fn(async () => ({ status: "ok" })),
   importCredential: vi.fn(async () => ({})),
   getModelConfigs: vi.fn(async (): Promise<unknown[]> => []),
   getModelOwnerPresets: vi.fn(async (): Promise<unknown[]> => []),
@@ -79,7 +78,6 @@ vi.mock("@code-proxy/api-client", async (importOriginal) => {
       startAuth: mocks.startAuth,
       getAuthStatus: mocks.getAuthStatus,
       submitCallback: mocks.submitCallback,
-      iflowCookieAuth: mocks.iflowCookieAuth,
     },
     vertexApi: { ...mod.vertexApi, importCredential: mocks.importCredential },
   };
@@ -105,8 +103,6 @@ beforeEach(() => {
   mocks.getAuthStatus.mockResolvedValue({ status: "waiting" });
   mocks.submitCallback.mockReset();
   mocks.submitCallback.mockResolvedValue({});
-  mocks.iflowCookieAuth.mockReset();
-  mocks.iflowCookieAuth.mockResolvedValue({ status: "ok" });
   mocks.importCredential.mockReset();
   mocks.importCredential.mockResolvedValue({});
   mocks.getModelConfigs.mockReset();
@@ -156,12 +152,14 @@ describe("AuthFilesPage add-account dialog", () => {
       "Codex",
       "Claude",
       "Gemini CLI",
+      "Google AI Ultra",
       "Antigravity",
       "Devin",
       "Grok",
-      "iFlow",
-      "Qwen",
+      "GitHub Copilot",
+      "Meta Muse",
       "Kimi",
+      "Kimi.ai (Global)",
       "Vertex AI",
       "Auth files",
     ]);
@@ -197,7 +195,7 @@ describe("AuthFilesPage add-account dialog", () => {
     const now = Date.now();
     const initialFile: AuthFileItem = {
       name: "qwen.json",
-      type: "qwen",
+      type: "kimi",
       size: 1024,
       modified: now,
       disabled: false,
@@ -214,7 +212,7 @@ describe("AuthFilesPage add-account dialog", () => {
       disabled: false,
     };
     window.localStorage.setItem("authFilesPage.filesViewMode.v1", JSON.stringify("cards"));
-    writeAuthFilesUiState({ tab: "files", filter: "qwen", search: "qwen", page: 1 });
+    writeAuthFilesUiState({ tab: "files", filter: "kimi", search: "kimi", page: 1 });
     mocks.list
       .mockResolvedValueOnce({ files: [initialFile] })
       .mockResolvedValue({ files: [initialFile, xaiFile] });

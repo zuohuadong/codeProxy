@@ -1,4 +1,12 @@
-import { useEffect, useState, type ComponentProps, type Dispatch, type SetStateAction } from "react";
+import {
+  Suspense,
+  lazy,
+  useEffect,
+  useState,
+  type ComponentProps,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { useTranslation } from "react-i18next";
 import type { AuthFileItem } from "@code-proxy/api-client";
 import type { ProxyPoolEntry } from "@code-proxy/api-client/endpoints/proxies";
@@ -19,6 +27,9 @@ import {
 import { AuthFileSchedulingFields } from "../AuthFileSchedulingFields";
 import { AuthFileSubscriptionFields } from "../AuthFileSubscriptionFields";
 import { CodexImageGenerationBridgePanel } from "../CodexImageGenerationBridgePanel";
+const LazyCodexV8CapabilitiesPanel = lazy(() =>
+  import("../CodexV8CapabilitiesPanel").then((m) => ({ default: m.CodexV8CapabilitiesPanel })),
+);
 import { FieldsTabSkeleton } from "./FieldsTabSkeleton";
 import { ModalSettingRow, ModalSettingSection } from "./ModalSettingLayout";
 import {
@@ -258,6 +269,9 @@ export function AuthFileDetailFieldsTab({
 
   return (
     <div className="space-y-6 pb-6" data-testid="auth-file-fields-grid">
+      <Suspense fallback={null}>
+        <LazyCodexV8CapabilitiesPanel detailFile={detailFile} isCodex={isCodex} />
+      </Suspense>
       {hasCapabilitiesSection ? (
         <ModalSettingSection title={t("auth_files.detail_fields_section_capabilities")}>
           {moderationCanRead ? (

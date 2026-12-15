@@ -2,7 +2,6 @@ import { apiClient } from "../client/client";
 import type {
   CredentialImportKind,
   CredentialImportResponse,
-  IFlowCookieAuthResponse,
   OAuthAuthStatusResponse,
   OAuthCallbackResponse,
   OAuthProvider,
@@ -23,7 +22,9 @@ const WEBUI_SUPPORTED: OAuthProvider[] = [
   "antigravity",
   "xai",
   "gemini-cli",
-  "iflow",
+  "google-ultra",
+  "kimi",
+  "kimi-ai",
 ];
 const CALLBACK_PROVIDER_MAP: Partial<Record<OAuthProvider, string>> = {
   "gemini-cli": "gemini",
@@ -41,6 +42,8 @@ export interface OAuthProxyOptions {
    * cannot open. Older servers ignore it and the issued URL says which one ran.
    */
   callbackMode?: "code";
+  /** xAI only: "device" uses RFC 8628 /xai-device-auth-url flow. */
+  authMode?: "browser" | "device";
 }
 
 export type OAuthCallbackSubmission =
@@ -79,7 +82,11 @@ export const oauthApi = {
     if (reauthFile) {
       params.reauth_file = reauthFile;
     }
-    return apiClient.get<OAuthStartResponse>(`/${provider}-auth-url`, {
+    const endpoint =
+      provider === "xai" && options?.authMode === "device"
+        ? "/xai-device-auth-url"
+        : `/${provider}-auth-url`;
+    return apiClient.get<OAuthStartResponse>(endpoint, {
       params,
     });
   },
@@ -116,13 +123,6 @@ export const oauthApi = {
       ...(proxyId ? { proxy_id: proxyId } : {}),
     });
   },
-  iflowCookieAuth: (cookie: string, options?: { proxyId?: string }) => {
-    const proxyId = normalizeString(options?.proxyId);
-    return apiClient.post<IFlowCookieAuthResponse>("/iflow-auth-url", {
-      cookie,
-      ...(proxyId ? { proxy_id: proxyId } : {}),
-    });
-  },
   /**
    * Adds an account from a credential the operator already holds (a claude.ai
    * session cookie, an OpenAI / Google refresh token, a Grok web SSO cookie).
@@ -138,4 +138,30 @@ export const oauthApi = {
       ...(input.usingApi ? { using_api: true } : {}),
     });
   },
+  startSiwcBind: (input: { name?: string; authIndex?: string; proxyId?: string }) => {
+    const body: Record<string, string> = {};
+    const name = normalizeString(input.name);
+    const authIndex = normalizeString(input.authIndex);
+    const proxyId = normalizeString(input.proxyId);
+    if (name) body.name = name;
+    if (authIndex) body.auth_index = authIndex;
+    if (proxyId) body.proxy_id = proxyId;
+    return apiClient.post<OAuthStartResponse & { status?: string; target_auth_id?: string }>(
+      "/oauth/siwc/bind",
+      body,
+    );
+  },
+  getSiwcStatus: (input: { name?: string; authIndex?: string }) =>
+    apiClient.get<{ status: "off" | "valid" | "invalid" | string }>("/oauth/siwc/status", {
+      params: {
+        ...(normalizeString(input.name) ? { name: normalizeString(input.name) } : {}),
+        ...(normalizeString(input.authIndex)
+          ? { auth_index: normalizeString(input.authIndex) }
+          : {}),
+      },
+    }),
+  cancelSession: (state: string) =>
+    apiClient.delete<{ status?: string }>("/oauth/session", undefined, {
+      params: { state: normalizeString(state) },
+    }),
 };

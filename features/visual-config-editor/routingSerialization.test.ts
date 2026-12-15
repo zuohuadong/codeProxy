@@ -134,4 +134,30 @@ describe("channel-group stream guards round-trip", () => {
     expect(result).not.toHaveProperty("first-token-timeout-seconds");
     expect(result).not.toHaveProperty("busy-wait-max-seconds");
   });
+
+  it("round-trips sticky session rebind-on policy and rebind-on-models", () => {
+    const result = roundTrip({
+      scheduling: {
+        distribution: "weighted",
+        sticky: {
+          enabled: true,
+          "max-requests": 150,
+          "rebind-on": "quota",
+          "rebind-on-models": ["gpt-5", "claude-sonnet-4-5"],
+        },
+      },
+    });
+    expect(result).toMatchObject({
+      strategy: "session-sticky",
+      scheduling: {
+        distribution: "weighted",
+        sticky: {
+          enabled: true,
+          "max-requests": 150,
+          "rebind-on": "quota",
+          "rebind-on-models": ["gpt-5", "claude-sonnet-4-5"],
+        },
+      },
+    });
+  });
 });

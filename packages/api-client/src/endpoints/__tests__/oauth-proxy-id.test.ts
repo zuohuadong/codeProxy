@@ -103,18 +103,6 @@ describe("OAuth proxy id serialization", () => {
     });
   });
 
-  test("passes proxy_id when importing iFlow Cookie auth", async () => {
-    const { oauthApi } = await import("@code-proxy/api-client/endpoints/oauth");
-    postMock.mockResolvedValue({ status: "ok" });
-
-    await oauthApi.iflowCookieAuth("cookie=value", { proxyId: "hk" });
-
-    expect(postMock).toHaveBeenCalledWith("/iflow-auth-url", {
-      cookie: "cookie=value",
-      proxy_id: "hk",
-    });
-  });
-
   test("passes proxy_id when importing Vertex credentials", async () => {
     const { vertexApi } =
       await import("@code-proxy/api-client/endpoints/vertex");
@@ -130,5 +118,25 @@ describe("OAuth proxy id serialization", () => {
     );
     expect(formData.get("location")).toBe("us-central1");
     expect(formData.get("proxy_id")).toBe("hk");
+  });
+
+  test("routes xAI device flow and Kimi.ai device flow to their dedicated endpoints", async () => {
+    const { oauthApi } = await import("@code-proxy/api-client/endpoints/oauth");
+    getMock.mockResolvedValue({
+      url: "https://auth.x.ai/device",
+      state: "dev-1",
+      flow: "device",
+      user_code: "ABCD-1234",
+    });
+
+    await oauthApi.startAuth("xai", { authMode: "device", proxyId: "sg-1" });
+    await oauthApi.startAuth("kimi-ai", { proxyId: "sg-1" });
+
+    expect(getMock).toHaveBeenNthCalledWith(1, "/xai-device-auth-url", {
+      params: { is_webui: true, using_api: false, proxy_id: "sg-1" },
+    });
+    expect(getMock).toHaveBeenNthCalledWith(2, "/kimi-ai-auth-url", {
+      params: { is_webui: true, proxy_id: "sg-1" },
+    });
   });
 });

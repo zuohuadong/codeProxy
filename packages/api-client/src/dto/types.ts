@@ -23,8 +23,7 @@ export interface AuthSnapshot {
 }
 
 export type AuthFileType =
-  | "qwen"
-  | "kimi"
+  | "kimi" | "kimi-ai"
   | "gemini"
   | "gemini-cli"
   | "aistudio"
@@ -32,8 +31,14 @@ export type AuthFileType =
   | "codex"
   | "antigravity"
   | "xai"
-  | "iflow"
   | "vertex"
+  | "meta"
+  | "copilot"
+  | "google-ultra"
+  | "zhipu"
+  | "deepseek"
+  | "minimax"
+  | "typesafe"
   | "empty"
   | "unknown";
 
@@ -213,6 +218,17 @@ export interface AuthFileItem extends TagDisplayFields {
   status?: string;
   status_message?: string;
   unavailable?: boolean;
+  use_siwc?: boolean;
+  siwc_status?: "off" | "valid" | "invalid" | string;
+  disable_image_generation?: boolean;
+  codex_http_to_ws?: boolean;
+  requires_sign_in?: boolean;
+  renewal_state?: string;
+  recovery_stage?: string;
+  renewal_verified?: boolean;
+  refresh_error?: string;
+  next_action?: string;
+  recovery_hint?: string;
   next_retry_after?: string | number;
   restrictions?: AuthFileRestriction[];
   model_cooldowns?: AuthFileModelCooldown[];
@@ -364,6 +380,7 @@ export interface ProviderModel {
   alias?: string;
   priority?: number;
   testModel?: string;
+  maxContextLength?: number;
 }
 
 export interface ProviderApiKeyEntry {
@@ -409,6 +426,10 @@ export interface ProviderSimpleConfig {
   /** Dashboard session for Cline and Ollama Cloud usage checks. */
   authCookie?: string;
   skipAnthropicProcessing?: boolean;
+  /** Claude 请求体 >= 4096B 可选 Gzip 压缩覆盖；undefined 表示跟随全局。 */
+  upstreamRequestCompression?: boolean;
+  /** Vertex 函数调用参数流式输出开关。 */
+  streamFunctionCallArguments?: boolean;
   /** 覆盖全局 disable-cooling；undefined 表示跟随全局。 */
   disableCooling?: boolean;
 }
@@ -422,6 +443,12 @@ export interface OpenCodeGoUsageItem {
 
 export interface OpenCodeGoUsageResponse {
   usage: OpenCodeGoUsageItem[];
+}
+
+export type Sub2ApiProtocol = "adaptive" | "openai" | "responses" | "anthropic";
+
+export interface Sub2ApiKeyConfig extends ProviderSimpleConfig {
+  apiProtocol?: Sub2ApiProtocol;
 }
 
 export type BedrockAuthMode = "api-key" | "sigv4";
@@ -443,8 +470,10 @@ export type OAuthProvider =
   | "xai"
   | "gemini-cli"
   | "kimi"
-  | "qwen"
-  | "iflow";
+  | "kimi-ai"
+  | "meta"
+  | "copilot"
+  | "google-ultra";
 
 /**
  * How a started login completes. `redirect`: the browser lands on a localhost
@@ -483,14 +512,6 @@ export interface OAuthModelAliasEntry {
   fork?: boolean;
 }
 
-export interface IFlowCookieAuthResponse {
-  status: "ok" | "error";
-  error?: string;
-  saved_path?: string;
-  email?: string;
-  expired?: string;
-  type?: string;
-}
 
 /** The server segment of POST /oauth-import/{kind}. */
 export type CredentialImportKind =

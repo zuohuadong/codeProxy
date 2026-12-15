@@ -1,11 +1,12 @@
 import type {
   PayloadFilterRule,
   PayloadModelEntry,
+  PayloadReplaceRule,
   PayloadRule,
   VisualConfigValues,
 } from "./types";
 
-type SerializedRule = { models: Array<Record<string, unknown>>; params: unknown };
+type SerializedRule = Record<string, unknown> & { models: Array<Record<string, unknown>> };
 
 function serializeModels(models: PayloadModelEntry[] | undefined): Array<Record<string, unknown>> {
   return (models || [])
@@ -46,19 +47,55 @@ function serializeFilterRule(rule: PayloadFilterRule): SerializedRule {
   return { models: serializeModels(rule.models), params };
 }
 
-/**
- * 一条模型都没填的规则不写出去（后端也不会让它命中）。`indexes` 记下留下来的每条规则在页面上
- * 是第几条，试运行按它把后端回报的序号对回页面上的「规则 N」。
- */
+function serializeReplaceRule(rule: PayloadReplaceRule): SerializedRule {
+  const target: Record<string, unknown> = {};
+  if (rule.targetMode === "paths") {
+    const paths = (rule.pathsText || "")
+      .split(/[,\n]+/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+    target.paths = paths;
+  } else {
+    target.role = rule.role || "user";
+    if (rule.all) {
+      target.all = true;
+    } else {
+      const positions = (rule.positionsText || "")
+        .split(/[,\s]+/)
+        .map((v) => Number.parseInt(v.trim(), 10))
+        .filter((n) => Number.isInteger(n) && n > 0);
+      target.positions = positions.length > 0 ? positions : [1];
+    }
+  }
+
+  const replacements: Array<Record<string, string>> = [];
+  for (const item of rule.replacements || []) {
+    if (!item.source) continue;
+    if (item.mode === "regex") {
+      replacements.push({ pattern: item.source, replacement: item.replacement ?? "" });
+    } else {
+      replacements.push({ [item.source]: item.replacement ?? "" });
+    }
+  }
+
+  return {
+    models: serializeModels(rule.models),
+    target,
+    replacements,
+  };
+}
+
 function serializeKept<T>(
   rules: T[],
   serialize: (rule: T) => SerializedRule,
+  extraKeep?: (serialized: SerializedRule) => boolean,
 ): { rules: SerializedRule[]; indexes: number[] } {
   const kept: SerializedRule[] = [];
   const indexes: number[] = [];
-  rules.forEach((rule, index) => {
+  (rules || []).forEach((rule, index) => {
     const serialized = serialize(rule);
     if (serialized.models.length === 0) return;
+    if (extraKeep && !extraKeep(serialized)) return;
     kept.push(serialized);
     indexes.push(index);
   });
@@ -75,18 +112,27 @@ export function serializePayloadFilterRulesForYaml(
   return serializeKept(rules, serializeFilterRule).rules;
 }
 
-/** 页面上编辑的三类规则，试运行时作为草稿发给后端。 */
-export type PayloadDraftSection = "default" | "override" | "filter";
+export function serializePayloadReplaceRulesForYaml(
+  rules: PayloadReplaceRule[],
+): Array<Record<string, unknown>> {
+  return serializeKept(
+    rules,
+    serializeReplaceRule,
+    (serialized) =>
+      Array.isArray(serialized.replacements) && serialized.replacements.length > 0,
+  ).rules;
+}
 
-/**
- * 页面上（可能还没保存）的规则，按保存时写进 payload 的样子序列化，供试运行使用。
- * 原始 JSON 两类页面不编辑，不放进草稿，后端沿用已保存的。
- */
+/** 页面上编辑的四类规则，试运行时作为草稿发给后端。 */
+export type PayloadDraftSection = "default" | "override" | "filter" | "replace";
+
 export function payloadRulesDraft(
   values: Pick<
     VisualConfigValues,
     "payloadDefaultRules" | "payloadOverrideRules" | "payloadFilterRules"
-  >,
+  > & {
+    payloadReplaceRules?: PayloadReplaceRule[];
+  },
 ): {
   rules: Record<PayloadDraftSection, Array<Record<string, unknown>>>;
   formIndexes: Record<PayloadDraftSection, number[]>;
@@ -94,12 +140,24 @@ export function payloadRulesDraft(
   const defaults = serializeKept(values.payloadDefaultRules, serializeValueRule);
   const overrides = serializeKept(values.payloadOverrideRules, serializeValueRule);
   const filters = serializeKept(values.payloadFilterRules, serializeFilterRule);
+  const replaces = serializeKept(
+    values.payloadReplaceRules ?? [],
+    serializeReplaceRule,
+    (serialized) =>
+      Array.isArray(serialized.replacements) && serialized.replacements.length > 0,
+  );
   return {
-    rules: { default: defaults.rules, override: overrides.rules, filter: filters.rules },
+    rules: {
+      default: defaults.rules,
+      override: overrides.rules,
+      filter: filters.rules,
+      replace: replaces.rules,
+    },
     formIndexes: {
       default: defaults.indexes,
       override: overrides.indexes,
       filter: filters.indexes,
+      replace: replaces.indexes,
     },
   };
 }

@@ -3,11 +3,14 @@ import {
   BEDROCK_KEY_WIRE_KEYS,
   CLINE_KEY_WIRE_KEYS,
   COMMAND_CODE_KEY_WIRE_KEYS,
+  META_KEY_WIRE_KEYS,
   GEMINI_KEY_WIRE_KEYS,
   OLLAMA_CLOUD_KEY_WIRE_KEYS,
   OPENAI_PROVIDER_WIRE_KEYS,
   OPENCODE_GO_KEY_WIRE_KEYS,
   PROVIDER_KEY_WIRE_KEYS,
+  SUB2API_MULTI_PROTOCOL_WIRE_KEYS,
+  TYPESAFE_KEY_WIRE_KEYS,
 } from "../provider-fields";
 import { providersApi } from "../providers";
 import { carryRawRecord, readRawRecord, unmodeledFields } from "../provider-raw";
@@ -25,8 +28,6 @@ vi.mock("../../client/client", () => ({
 }));
 
 /**
- * 面板保存渠道是整表覆盖，后端的 Replace* 不合并旧值：getter 没读进来的字段，下一次保存就没了。
- *
  * 下面每种渠道都用一条「后端结构体的每个 json 字段都填上」的记录（字段清单取自 CliRelay
  * internal/config 的 provider_keys.go、bedrock.go、vertex_compat.go，origin/dev 9c9db177f），
  * 走 读取 → 面板里改 → 整表保存，断言 PUT 的 body：
@@ -152,6 +153,22 @@ const COMMAND_CODE = {
   headers: HEADERS,
   "excluded-models": ["*"],
   "vision-fallback-model": "qwen-vl",
+};
+
+const META = {
+  id: "meta-1",
+  "api-key": "meta-key-1",
+  name: "Meta Muse",
+  disabled: true,
+  priority: 2,
+  "disable-cooling": true,
+  prefix: "team-a",
+  "base-url": "https://meta.example/v1",
+  "proxy-url": "http://proxy.example:7890",
+  "proxy-id": "hk",
+  models: MODELS,
+  headers: HEADERS,
+  "excluded-models": ["*"],
 };
 
 const VERTEX = {
@@ -332,6 +349,24 @@ const CASES: Case[] = [
     bare: simpleBare,
     bareWire: { "api-key": "cc-key-1" },
   },
+  {
+    name: "Meta Muse",
+    path: "/meta-api-key",
+    getter: "getMetaConfigs",
+    load: () => providersApi.getMetaConfigs() as unknown as Promise<Loaded[]>,
+    save: (items) => providersApi.saveMetaConfigs(items as never[]),
+    record: META,
+    owned: META_KEY_WIRE_KEYS,
+    unmodeled: ["priority"],
+    bare: simpleBare,
+    bareWire: { "api-key": "meta-key-1" },
+  },
+  { name: "xAI", path: "/xai-api-key", getter: "getXaiConfigs", load: () => providersApi.getXaiConfigs() as unknown as Promise<Loaded[]>, save: (items) => providersApi.saveXaiConfigs(items as never[]), record: { ...META, id: "xai-1", "api-key": "xai-key-1" }, owned: META_KEY_WIRE_KEYS, unmodeled: ["priority"], bare: simpleBare, bareWire: { "api-key": "xai-key-1" } },
+  { name: "Interactions", path: "/interactions-api-key", getter: "getInteractionsConfigs", load: () => providersApi.getInteractionsConfigs() as unknown as Promise<Loaded[]>, save: (items) => providersApi.saveInteractionsConfigs(items as never[]), record: { ...GEMINI, id: "ix-1", "api-key": "ix-key-1" }, owned: GEMINI_KEY_WIRE_KEYS, unmodeled: ["priority", "proxy-url"], bare: simpleBare, bareWire: { "api-key": "ix-key-1" } },
+  { name: "Zhipu GLM", path: "/zhipu-api-key", getter: "getZhipuConfigs", load: () => providersApi.getZhipuConfigs() as unknown as Promise<Loaded[]>, save: (items) => providersApi.saveZhipuConfigs(items as never[]), record: { ...META, id: "zp-1", "api-key": "zp-key-1", "api-protocol": "adaptive" }, owned: SUB2API_MULTI_PROTOCOL_WIRE_KEYS, unmodeled: ["priority"], bare: simpleBare, bareWire: { "api-key": "zp-key-1" } },
+  { name: "DeepSeek", path: "/deepseek-api-key", getter: "getDeepSeekConfigs", load: () => providersApi.getDeepSeekConfigs() as unknown as Promise<Loaded[]>, save: (items) => providersApi.saveDeepSeekConfigs(items as never[]), record: { ...META, id: "ds-1", "api-key": "ds-key-1", "api-protocol": "anthropic" }, owned: SUB2API_MULTI_PROTOCOL_WIRE_KEYS, unmodeled: ["priority"], bare: simpleBare, bareWire: { "api-key": "ds-key-1" } },
+  { name: "MiniMax", path: "/minimax-api-key", getter: "getMiniMaxConfigs", load: () => providersApi.getMiniMaxConfigs() as unknown as Promise<Loaded[]>, save: (items) => providersApi.saveMiniMaxConfigs(items as never[]), record: { ...META, id: "mm-1", "api-key": "mm-key-1", "api-protocol": "responses" }, owned: SUB2API_MULTI_PROTOCOL_WIRE_KEYS, unmodeled: ["priority"], bare: simpleBare, bareWire: { "api-key": "mm-key-1" } },
+  { name: "TypeSafe", path: "/typesafe-api-key", getter: "getTypeSafeConfigs", load: () => providersApi.getTypeSafeConfigs() as unknown as Promise<Loaded[]>, save: (items) => providersApi.saveTypeSafeConfigs(items as never[]), record: { ...META, id: "ts-1", "api-key": "ts-key-1" }, owned: TYPESAFE_KEY_WIRE_KEYS, unmodeled: ["priority"], bare: simpleBare, bareWire: { "api-key": "ts-key-1" } },
   {
     name: "Vertex",
     path: "/vertex-api-key",

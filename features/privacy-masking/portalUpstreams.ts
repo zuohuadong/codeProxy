@@ -20,8 +20,6 @@ const UPSTREAMS: Record<string, { label: string; vendor?: string }> = {
   bedrock: { label: "Amazon Bedrock" },
   qwen: { label: "Qwen", vendor: "qwen" },
   kimi: { label: "Kimi", vendor: "kimi" },
-  iflow: { label: "iFlow", vendor: "iflow" },
-  kiro: { label: "Kiro", vendor: "kiro" },
   xai: { label: "xAI", vendor: "xai" },
   "opencode-go": { label: "OpenCode Go", vendor: "opencode-go" },
   "ollama-cloud": { label: "Ollama", vendor: "ollama" },

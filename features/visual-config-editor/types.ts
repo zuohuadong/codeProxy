@@ -1,3 +1,8 @@
+import {
+  DEFAULT_CODEX_LIVE_MEDIA_RELAY,
+  type CodexLiveMediaRelayVisualConfig,
+} from "./codexLiveSerialization";
+
 export type PayloadParamValueType = "string" | "number" | "boolean" | "json";
 
 export type PayloadParamEntry = {
@@ -33,6 +38,27 @@ export type PayloadFilterRule = {
   params: string[];
 };
 
+export type PayloadReplaceTargetMode = "role" | "paths";
+export type PayloadReplaceRole = "user" | "system" | "developer";
+
+export type PayloadReplacementEntry = {
+  id: string;
+  mode: "literal" | "regex";
+  source: string;
+  replacement: string;
+};
+
+export type PayloadReplaceRule = {
+  id: string;
+  models: PayloadModelEntry[];
+  targetMode: PayloadReplaceTargetMode;
+  role: PayloadReplaceRole;
+  all: boolean;
+  positionsText: string;
+  pathsText: string;
+  replacements: PayloadReplacementEntry[];
+};
+
 export interface RequestLogStorageVisualConfig {
   storeContent: boolean;
   retentionDays: string;
@@ -60,12 +86,18 @@ export type RoutingStrategy = "round-robin" | "fill-first" | "session-sticky";
 /** How a group picks among its candidates. Orthogonal to stickiness. */
 export type RoutingDistribution = "weighted" | "least-load" | "fill-first" | "reset-aware";
 
+export type RoutingRebindPolicy = "any" | "quota" | "never";
+
 export type RoutingSticky = {
   enabled: boolean;
   /** Requests one conversation may pin to a single account. Blank = backend default. */
   maxRequests: string;
   /** Release the binding once the account passes this load ratio (0-1). Blank = never. */
   releaseAtLoad: string;
+  /** When an upstream failure triggers rebinding: "" (inherit), "any", "quota", "never". */
+  rebindOn?: "" | RoutingRebindPolicy;
+  /** Comma-separated model IDs forced to "never" pinning (ignoring thinking suffixes). */
+  rebindOnModelsText?: string;
 };
 
 export type RoutingScheduling = {
@@ -183,6 +215,8 @@ export type VisualConfigValues = {
   payloadDefaultRules: PayloadRule[];
   payloadOverrideRules: PayloadRule[];
   payloadFilterRules: PayloadFilterRule[];
+  payloadReplaceRules: PayloadReplaceRule[];
+  claudeUpstreamRequestCompression: boolean;
 
   streaming: StreamingConfig;
 
@@ -191,6 +225,8 @@ export type VisualConfigValues = {
     platform: string;
     version: string;
   };
+
+  codexLiveMediaRelay: CodexLiveMediaRelayVisualConfig;
 };
 
 export const makeClientId = () => {
@@ -248,6 +284,8 @@ export const DEFAULT_VISUAL_VALUES: VisualConfigValues = {
   payloadDefaultRules: [],
   payloadOverrideRules: [],
   payloadFilterRules: [],
+  payloadReplaceRules: [],
+  claudeUpstreamRequestCompression: false,
   streaming: {
     keepaliveSeconds: "",
     bootstrapRetries: "",
@@ -258,4 +296,5 @@ export const DEFAULT_VISUAL_VALUES: VisualConfigValues = {
     platform: "",
     version: "",
   },
+  codexLiveMediaRelay: { ...DEFAULT_CODEX_LIVE_MEDIA_RELAY },
 };

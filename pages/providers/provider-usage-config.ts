@@ -142,5 +142,9 @@ export const PROVIDER_LIST_CACHE_SLOTS: Record<
   commandcode: "commandcode",
   vertex: "vertex",
   bedrock: "bedrock",
+  zhipu: "zhipu",
+  deepseek: "deepseek",
+  minimax: "minimax",
+  typesafe: "typesafe",
   openai: "openai",
 };

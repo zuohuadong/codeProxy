@@ -373,6 +373,7 @@ export function ProviderKeyModelsTab({
           }
           showPriority
           showTestModel={false}
+          showMaxContextLength={editKeyType === "vertex"}
         />
         {editKeyType === "vertex" ? (
           <p className="mt-2 text-xs text-sn-label3">

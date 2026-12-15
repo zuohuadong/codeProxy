@@ -24,6 +24,7 @@ import {
 import type { VisualConfigValues } from "@features/visual-config-editor";
 import type { Hue, SettingControlWidth } from "@code-proxy/ui";
 import { parseProxyUrl, validateProxyParts } from "@features/proxy-pool";
+import { CODEX_LIVE_CONFIG_FIELDS, validateCodexLiveField } from "./codexLiveFields";
 
 /**
  * 配置页的信息架构：分区与每一项设置的唯一来源。
@@ -49,7 +50,8 @@ export type ConfigSectionId =
   | "observability"
   | "payload"
   | "kimi"
-  | "codex";
+  | "codex"
+  | "codex_live";
 
 export type ConfigNavGroupId = "basics" | "behavior" | "data" | "advanced";
 
@@ -66,7 +68,12 @@ export interface ConfigSectionDef {
   keywords?: string[];
 }
 
-export const CONFIG_NAV_GROUPS: readonly ConfigNavGroupId[] = ["basics", "behavior", "data", "advanced"];
+export const CONFIG_NAV_GROUPS: readonly ConfigNavGroupId[] = [
+  "basics",
+  "behavior",
+  "data",
+  "advanced",
+];
 
 export interface ConfigGroupDef {
   id: ConfigNavGroupId;
@@ -118,13 +125,37 @@ export const CONFIG_SECTIONS: readonly ConfigSectionDef[] = [
     hue: "fuchsia",
     keywords: ["payload", "default", "override", "filter", "body", "params"],
   },
-  { id: "kimi", group: "advanced", icon: Tag, hue: "sky", keywords: ["kimi", "header", "user-agent"] },
+  {
+    id: "kimi",
+    group: "advanced",
+    icon: Tag,
+    hue: "sky",
+    keywords: ["kimi", "header", "user-agent"],
+  },
   {
     id: "codex",
     group: "advanced",
     icon: BadgeCheck,
     hue: "indigo",
     keywords: ["codex", "oauth", "admission", "client", "preset"],
+  },
+  {
+    id: "codex_live",
+    group: "advanced",
+    icon: Waves,
+    hue: "teal",
+    keywords: [
+      "codex",
+      "live",
+      "webrtc",
+      "pion",
+      "realtime",
+      "udp",
+      "stun",
+      "turn",
+      "ice",
+      "voice",
+    ],
   },
 ];
 
@@ -234,31 +265,73 @@ const kimi = (
 
 export const CONFIG_FIELDS: readonly ConfigFieldDef[] = [
   // 服务监听
-  text("host", "server", "host", (v) => v.host, (_, host) => ({ host }), {
-    placeholder: "0.0.0.0",
-    width: "md",
-    badges: ["restart"],
-  }),
-  number("port", "server", "port", (v) => v.port, (_, port) => ({ port }), {
-    placeholder: "8317",
-    badges: ["restart"],
-    integer: { min: 1, max: 65535 },
-  }),
-  text("auth_dir", "server", "auth-dir", (v) => v.authDir, (_, authDir) => ({ authDir }), {
-    placeholder: "./auth",
-    width: "lg",
-  }),
-  toggle("tls_enable", "server", "tls.enable", (v) => v.tlsEnable, (_, tlsEnable) => ({ tlsEnable }), {
-    badges: ["restart"],
-  }),
-  text("tls_cert", "server", "tls.cert", (v) => v.tlsCert, (_, tlsCert) => ({ tlsCert }), {
-    placeholder: "./cert.pem",
-    width: "lg",
-  }),
-  text("tls_key", "server", "tls.key", (v) => v.tlsKey, (_, tlsKey) => ({ tlsKey }), {
-    placeholder: "./key.pem",
-    width: "lg",
-  }),
+  text(
+    "host",
+    "server",
+    "host",
+    (v) => v.host,
+    (_, host) => ({ host }),
+    {
+      placeholder: "0.0.0.0",
+      width: "md",
+      badges: ["restart"],
+    },
+  ),
+  number(
+    "port",
+    "server",
+    "port",
+    (v) => v.port,
+    (_, port) => ({ port }),
+    {
+      placeholder: "8317",
+      badges: ["restart"],
+      integer: { min: 1, max: 65535 },
+    },
+  ),
+  text(
+    "auth_dir",
+    "server",
+    "auth-dir",
+    (v) => v.authDir,
+    (_, authDir) => ({ authDir }),
+    {
+      placeholder: "./auth",
+      width: "lg",
+    },
+  ),
+  toggle(
+    "tls_enable",
+    "server",
+    "tls.enable",
+    (v) => v.tlsEnable,
+    (_, tlsEnable) => ({ tlsEnable }),
+    {
+      badges: ["restart"],
+    },
+  ),
+  text(
+    "tls_cert",
+    "server",
+    "tls.cert",
+    (v) => v.tlsCert,
+    (_, tlsCert) => ({ tlsCert }),
+    {
+      placeholder: "./cert.pem",
+      width: "lg",
+    },
+  ),
+  text(
+    "tls_key",
+    "server",
+    "tls.key",
+    (v) => v.tlsKey,
+    (_, tlsKey) => ({ tlsKey }),
+    {
+      placeholder: "./key.pem",
+      width: "lg",
+    },
+  ),
 
   // 远程管理
   toggle(
@@ -367,9 +440,15 @@ export const CONFIG_FIELDS: readonly ConfigFieldDef[] = [
     set: (_, next) => ({ proxyUrl: String(next) }),
     width: "full",
   },
-  toggle("prefer_ipv4", "network", "prefer-ipv4", (v) => v.preferIPv4, (_, preferIPv4) => ({
-    preferIPv4,
-  })),
+  toggle(
+    "prefer_ipv4",
+    "network",
+    "prefer-ipv4",
+    (v) => v.preferIPv4,
+    (_, preferIPv4) => ({
+      preferIPv4,
+    }),
+  ),
   number(
     "request_retry",
     "network",
@@ -403,9 +482,16 @@ export const CONFIG_FIELDS: readonly ConfigFieldDef[] = [
     (v) => v.forceModelPrefix,
     (_, forceModelPrefix) => ({ forceModelPrefix }),
   ),
-  toggle("ws_auth", "access", "ws-auth", (v) => v.wsAuth, (_, wsAuth) => ({ wsAuth }), {
-    badges: ["security"],
-  }),
+  toggle(
+    "ws_auth",
+    "access",
+    "ws-auth",
+    (v) => v.wsAuth,
+    (_, wsAuth) => ({ wsAuth }),
+    {
+      badges: ["security"],
+    },
+  ),
 
   // 流式传输
   number(
@@ -450,9 +536,16 @@ export const CONFIG_FIELDS: readonly ConfigFieldDef[] = [
   ),
 
   // 日志
-  toggle("request_log", "logging", "request-log", (v) => v.requestLog, (_, requestLog) => ({ requestLog }), {
-    badges: ["cost"],
-  }),
+  toggle(
+    "request_log",
+    "logging",
+    "request-log",
+    (v) => v.requestLog,
+    (_, requestLog) => ({ requestLog }),
+    {
+      badges: ["cost"],
+    },
+  ),
   toggle(
     "store_content",
     "logging",
@@ -468,9 +561,16 @@ export const CONFIG_FIELDS: readonly ConfigFieldDef[] = [
     (v) => v.loggingToFile,
     (_, loggingToFile) => ({ loggingToFile }),
   ),
-  toggle("debug", "logging", "debug", (v) => v.debug, (_, debug) => ({ debug }), {
-    badges: ["cost"],
-  }),
+  toggle(
+    "debug",
+    "logging",
+    "debug",
+    (v) => v.debug,
+    (_, debug) => ({ debug }),
+    {
+      badges: ["cost"],
+    },
+  ),
   toggle(
     "usage_stats",
     "logging",
@@ -595,6 +695,7 @@ export const CONFIG_FIELDS: readonly ConfigFieldDef[] = [
     (v, version) => kimi(v, { version }),
     { placeholder: "1.10.6", width: "sm" },
   ),
+  ...CODEX_LIVE_CONFIG_FIELDS,
 ];
 
 /** 请求体规则不是单值字段：整组比较，计入「改动项」时每类规则算一项。 */
@@ -602,6 +703,7 @@ export const PAYLOAD_RULE_KEYS = [
   "payloadDefaultRules",
   "payloadOverrideRules",
   "payloadFilterRules",
+  "payloadReplaceRules",
 ] as const;
 
 export function fieldsOfSection(section: ConfigSectionId): ConfigFieldDef[] {
@@ -630,13 +732,20 @@ export function collectModified(values: VisualConfigValues, baseline: VisualConf
 export type FieldError = { key: string; params?: Record<string, number> };
 
 /** 单项校验：返回错误文案键（`config_ui.errors.*`）与参数；没问题返回 null。 */
-export function validateField(field: ConfigFieldDef, values: VisualConfigValues): FieldError | null {
+export function validateField(
+  field: ConfigFieldDef,
+  values: VisualConfigValues,
+): FieldError | null {
+  const codexLiveErr = validateCodexLiveField(field, values);
+  if (codexLiveErr) return codexLiveErr;
   if (field.kind === "proxy") {
     const raw = String(field.get(values)).trim();
     if (!raw) return null;
     const parsed = parseProxyUrl(raw);
     if (!parsed?.scheme) return { key: "proxy_url" };
-    return Object.keys(validateProxyParts(parsed.parts, false)).length ? { key: "proxy_url" } : null;
+    return Object.keys(validateProxyParts(parsed.parts, false)).length
+      ? { key: "proxy_url" }
+      : null;
   }
   const rule = field.integer;
   if (!rule) return null;
@@ -646,7 +755,11 @@ export function validateField(field: ConfigFieldDef, values: VisualConfigValues)
   if (!pattern.test(raw)) return { key: rule.allowNegative ? "integer" : "non_negative" };
   const parsed = Number(raw);
   if (!Number.isSafeInteger(parsed)) return { key: "integer" };
-  if (rule.max !== undefined && rule.min !== undefined && (parsed < rule.min || parsed > rule.max)) {
+  if (
+    rule.max !== undefined &&
+    rule.min !== undefined &&
+    (parsed < rule.min || parsed > rule.max)
+  ) {
     return { key: "range", params: { min: rule.min, max: rule.max } };
   }
   if (rule.min !== undefined && parsed < rule.min) return { key: "min", params: { min: rule.min } };

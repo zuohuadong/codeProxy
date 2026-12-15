@@ -162,34 +162,3 @@ export interface AntigravityQuotaGroup {
   resetTime?: string;
 }
 
-export interface KiroSubscriptionInfo {
-  subscriptionTitle: string;
-  type?: string;
-  overageCapability?: string;
-  upgradeCapability?: string;
-}
-
-export interface KiroFreeTrialInfo {
-  freeTrialStatus: string;
-  usageLimitWithPrecision: number;
-  currentUsageWithPrecision: number;
-  freeTrialExpiry: number;
-}
-
-export interface KiroUsageBreakdown {
-  resourceType: string;
-  usageLimitWithPrecision: number;
-  currentUsageWithPrecision: number;
-  nextDateReset?: number;
-  freeTrialInfo?: KiroFreeTrialInfo;
-  overageRate?: number;
-  currency?: string;
-}
-
-export interface KiroQuotaPayload {
-  daysUntilReset?: number;
-  nextDateReset: number;
-  subscriptionInfo: KiroSubscriptionInfo;
-  usageBreakdownList: KiroUsageBreakdown[];
-  userInfo?: { userId: string };
-}

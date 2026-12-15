@@ -17,7 +17,6 @@ import { isServerOnLoopback } from "../model/startedLogin";
 import { DeviceFlowPanel } from "./DeviceFlowPanel";
 import { AuthFileImport } from "./imports/AuthFileImport";
 import { CredentialImport } from "./imports/CredentialImport";
-import { IFlowCookieImport } from "./imports/IFlowCookieImport";
 import { VertexImport } from "./imports/VertexImport";
 import type { LoginOptionValues } from "./LoginOptions";
 import { OAuthFlowPanel } from "./OAuthFlowPanel";
@@ -52,7 +51,7 @@ export interface AddAccountDialogProps {
   onImportAuthFiles?: (files: File[]) => Promise<string[]>;
 }
 
-/** Method switch for providers that offer more than one way in (iFlow: browser or cookie). */
+/** Method switch for providers that offer more than one way in (OAuth or credential import). */
 function MethodSwitch({
   methods,
   value,
@@ -232,9 +231,6 @@ export function AddAccountDialog({
           onClose={onClose}
         />
       );
-    }
-    if (method === "cookie") {
-      return <IFlowCookieImport {...shared} onImported={(added) => void finish(provider, added)} />;
     }
     if (method === "service-account") {
       return <VertexImport {...shared} onImported={(added) => void finish(provider, added)} />;

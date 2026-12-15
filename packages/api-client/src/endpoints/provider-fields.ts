@@ -12,7 +12,13 @@ import type { NestedListSpec, RawRecord, RecordIdentity } from "./provider-raw";
  */
 
 /** `serializeModels` 写出的模型项。 */
-export const MODEL_WIRE_KEYS = ["name", "alias", "priority", "test-model"] as const;
+export const MODEL_WIRE_KEYS = [
+  "name",
+  "alias",
+  "priority",
+  "test-model",
+  "max-context-length",
+] as const;
 
 /** OpenAI 兼容供应商 `api-key-entries` 里的一项。 */
 export const API_KEY_ENTRY_WIRE_KEYS = [
@@ -38,6 +44,8 @@ export const PROVIDER_KEY_WIRE_KEYS = [
   "excluded-models",
   "vision-fallback-model",
   "skip-anthropic-processing",
+  "upstream-request-compression",
+  "stream-function-call-arguments",
   "disable-cooling",
 ] as const;
 
@@ -119,6 +127,21 @@ export const COMMAND_CODE_KEY_WIRE_KEYS = [
   "disable-cooling",
 ] as const;
 
+export const META_KEY_WIRE_KEYS = [
+  "id",
+  "api-key",
+  "disabled",
+  "name",
+  "prefix",
+  "base-url",
+  "proxy-url",
+  "proxy-id",
+  "headers",
+  "models",
+  "excluded-models",
+  "disable-cooling",
+] as const;
+
 /** `serializeBedrockKey`：api-key 与 SigV4 两种认证方式写的凭据键都算。 */
 export const BEDROCK_KEY_WIRE_KEYS = [
   "auth-mode",
@@ -182,3 +205,16 @@ export const PROVIDER_NESTED_LISTS: readonly NestedListSpec[] = [
     identities: [entryById, entryByApiKey],
   },
 ];
+
+export const XAI_KEY_WIRE_KEYS = META_KEY_WIRE_KEYS;
+export const INTERACTIONS_KEY_WIRE_KEYS = GEMINI_KEY_WIRE_KEYS;
+
+export const SUB2API_MULTI_PROTOCOL_WIRE_KEYS = [
+  ...META_KEY_WIRE_KEYS,
+  "api-protocol",
+] as const;
+
+export const ZHIPU_KEY_WIRE_KEYS = SUB2API_MULTI_PROTOCOL_WIRE_KEYS;
+export const DEEPSEEK_KEY_WIRE_KEYS = SUB2API_MULTI_PROTOCOL_WIRE_KEYS;
+export const MINIMAX_KEY_WIRE_KEYS = SUB2API_MULTI_PROTOCOL_WIRE_KEYS;
+export const TYPESAFE_KEY_WIRE_KEYS = META_KEY_WIRE_KEYS;

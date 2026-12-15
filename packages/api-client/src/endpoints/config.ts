@@ -31,6 +31,41 @@ export interface CodexOAuthAdmissionResponse {
   "codex-oauth-admission"?: CodexOAuthAdmissionConfig;
 }
 
+export interface CodexLiveICEServerConfig {
+  urls: string[];
+  username?: string;
+  credential?: string;
+}
+
+export interface CodexLiveMediaRelayConfig {
+  enabled: boolean;
+  "max-sessions"?: number;
+  "public-ip"?: string;
+  "udp-port-min"?: number;
+  "udp-port-max"?: number;
+  "disable-private-remote-ips"?: boolean;
+  "ice-servers"?: CodexLiveICEServerConfig[];
+}
+
+export interface CodexLiveMediaRelayRuntimeStatus {
+  enabled: boolean;
+  active: boolean;
+  active_sessions: number;
+  max_sessions: number;
+  public_ip?: string;
+  udp_port_min?: number;
+  udp_port_max?: number;
+  disable_private_remote_ips: boolean;
+  ice_servers?: CodexLiveICEServerConfig[];
+  last_error?: string;
+}
+
+export interface CodexLiveMediaRelayResponse {
+  "live-media-relay": CodexLiveMediaRelayConfig;
+  status?: CodexLiveMediaRelayRuntimeStatus;
+  persistent: boolean;
+}
+
 export const configApi = {
   getConfig: () => apiClient.get<Record<string, unknown>>("/config"),
 
@@ -137,5 +172,11 @@ export const configApi = {
   updateCodexOAuthAdmission: (allowedClients: string[]) =>
     apiClient.put<{ status: string }>("/codex-oauth-admission", {
       allowed_clients: allowedClients,
+    }),
+  getCodexLiveMediaRelay: () =>
+    apiClient.get<CodexLiveMediaRelayResponse>("/codex-live-media-relay"),
+  updateCodexLiveMediaRelay: (relay: CodexLiveMediaRelayConfig) =>
+    apiClient.put<CodexLiveMediaRelayResponse>("/codex-live-media-relay", {
+      "live-media-relay": relay,
     }),
 };

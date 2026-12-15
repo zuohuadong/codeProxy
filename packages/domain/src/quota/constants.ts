@@ -97,17 +97,3 @@ export const CODEX_REQUEST_HEADERS = {
   "Sec-Fetch-Mode": "no-cors",
   "Sec-Fetch-Dest": "empty",
 };
-
-// Kiro (AWS CodeWhisperer) API configuration
-export const KIRO_QUOTA_URL = "https://codewhisperer.us-east-1.amazonaws.com";
-
-export const KIRO_REQUEST_HEADERS = {
-  "Content-Type": "application/x-amz-json-1.0",
-  "x-amz-target": "AmazonCodeWhispererService.GetUsageLimits",
-  Authorization: "Bearer $TOKEN$",
-};
-
-export const KIRO_REQUEST_BODY = JSON.stringify({
-  origin: "AI_EDITOR",
-  resourceType: "AGENTIC_REQUEST",
-});

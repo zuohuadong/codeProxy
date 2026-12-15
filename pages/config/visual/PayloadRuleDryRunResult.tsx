@@ -13,7 +13,12 @@ function ruleNumber(
   formIndexes: Record<PayloadDraftSection, number[]>,
 ): number {
   const section = outcome.section;
-  if (section === "default" || section === "override" || section === "filter") {
+  if (
+    section === "default" ||
+    section === "override" ||
+    section === "filter" ||
+    section === "replace"
+  ) {
     const formIndex = formIndexes[section][outcome.index];
     if (formIndex !== undefined) return formIndex + 1;
   }
@@ -40,6 +45,14 @@ function ParamLine({ param }: { param: PayloadParamOutcome }) {
     return (
       <li className="text-xs leading-5 text-sn-label2">
         {t("config_ui.payload.dry_run.param_removed")} {path}
+      </li>
+    );
+  }
+  if (param.action === "replaced") {
+    return (
+      <li className="text-xs leading-5 text-sn-label2">
+        {t("config_ui.payload.dry_run.param_replaced")} {path} ={" "}
+        <JsonValue value={param.value} empty="" />
       </li>
     );
   }

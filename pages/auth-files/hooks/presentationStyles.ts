@@ -9,7 +9,6 @@ export const KNOWN_QUOTA_TEXT_KEYS = new Set([
   "parse_xai_failed",
   "empty_data",
   "missing_project_id",
-  "parse_kiro_failed",
 ]);
 
 /**

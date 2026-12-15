@@ -607,7 +607,35 @@
     "channel_name_required": "请填写渠道名称",
     "gemini_delete_title": "删除 Gemini 密钥",
     "openai_delete_title": "删除 OpenAI 提供商",
-    "vertex_delete_title": "删除 Vertex 配置"
+    "vertex_delete_title": "删除 Vertex 配置",
+    "zhipu": {
+      "title": "智谱 GLM (Zhipu AI)",
+      "description": "支持 Chat Completions (Coding Plan v4)、Responses 与 Anthropic 多协议自适应路由及 GLM-5.1 / GLM-4.7 系列模型。",
+      "protocol_label": "上游协议模式"
+    },
+    "deepseek": {
+      "title": "DeepSeek",
+      "description": "支持 api.deepseek.com Chat Completions（含 reasoning_content 思维链工具续接）与 Anthropic 兼容协议。",
+      "protocol_label": "上游协议模式"
+    },
+    "minimax": {
+      "title": "MiniMax",
+      "description": "支持 api.minimax.io / api.minimaxi.com Chat Completions、Responses、Anthropic 与图像生成多协议。",
+      "protocol_label": "上游协议模式"
+    },
+    "typesafe": {
+      "title": "TypeSafe / Jev",
+      "description": "原生非流式 POST /v1/systemone 形式化推理验证渠道（默认模型 jev-latest，内置 $0.042/1M 输入参考定价）。",
+      "endpoint_hint": "公开调用入口：POST /v1/systemone（非 System One 端点返回 404）"
+    },
+    "sub2api_common": {
+      "add_key": "新增密钥",
+      "name_placeholder": "渠道名称（选填，例如：主力编码池）",
+      "api_key_placeholder": "输入上游 API Key",
+      "base_url_placeholder": "上游 Base URL（留空使用官方默认地址）",
+      "prefix_placeholder": "模型前缀（选填）",
+      "empty": "尚未配置任何密钥，点击右上角「新增密钥」添加。"
+    }
   },
   "auth_files": {
     "title": "AI 账号",
@@ -1266,7 +1294,34 @@
     "detail_models_enabled": "已启用 {{model}}",
     "detail_models_disabled": "已关闭 {{model}}",
     "detail_models_toggle_failed": "切换模型开关失败",
-    "detail_models_toggle_aria": "启用 {{model}}"
+    "detail_models_toggle_aria": "启用 {{model}}",
+    "v8_section_title": "运行探针与 Codex 扩展策略",
+    "v8_field_saved": "凭据策略已保存",
+    "renewal_state_label": "续期状态",
+    "verify_probe_title": "单账号 1-Token 连通验证",
+    "verify_probe_desc": "使用隔离会话向该账号发送 1-token 最小推理探针，验证真实可用性。",
+    "verify_probe_btn": "立即验证",
+    "verify_probe_running": "验证中…",
+    "verify_probe_ok": "验证通过 · 模型 {{model}} · {{ms}} ms",
+    "verify_probe_failed": "探针验证未通过",
+    "release_sticky_title": "释放粘性会话绑定",
+    "release_sticky_desc": "在线释放当前绑定到该凭据的所有会话亲和状态，无需重启网关。",
+    "release_sticky_btn": "释放绑定",
+    "sticky_released_toast": "已释放该凭据的粘性会话绑定",
+    "siwc_title": "SIWC 二级凭据路由",
+    "siwc_desc": "绑定 Sign in with ChatGPT 二级令牌，开启后非 Codex CLI 请求自动走 SIWC 通道。",
+    "siwc_bind_btn": "绑定 SIWC",
+    "siwc_use_toggle": "启用 SIWC 流量分流",
+    "siwc_paste_hint": "完成浏览器授权后，将回调链接粘贴到下方提交：",
+    "siwc_bind_submitted": "SIWC 回调已提交并更新状态",
+    "siwc_bind_failed": "SIWC 绑定失败",
+    "siwc_status_off": "未绑定",
+    "siwc_status_valid": "有效",
+    "siwc_status_invalid": "已失效",
+    "codex_disable_image_gen_title": "禁用该账号图像生成",
+    "codex_disable_image_gen_desc": "开启后剥离内置生图工具并跳过该账号的 /v1/images 请求。",
+    "codex_http_to_ws_title": "HTTP 请求转 WebSocket 传输",
+    "codex_http_to_ws_desc": "将该凭据上的 HTTP Responses 请求转换为上游 WebSocket 传输。"
   },
   "antigravity_quota": {
     "title": "Antigravity 额度",
@@ -1403,24 +1458,6 @@
     "refresh_button": "刷新额度",
     "fetch_all": "获取全部",
     "remaining_amount": "剩余 {{count}}"
-  },
-  "kiro_quota": {
-    "title": "Kiro 额度",
-    "empty_title": "暂无 Kiro 认证",
-    "empty_desc": "上传 Kiro 认证文件后即可查看额度。",
-    "idle": "尚未加载额度，请点击刷新按钮。",
-    "loading": "正在加载额度...",
-    "load_failed": "额度获取失败：{{message}}",
-    "missing_auth_index": "认证文件缺少 auth_index",
-    "empty": "暂无额度数据",
-    "suspended": "账户已被临时封禁",
-    "refresh_button": "刷新额度",
-    "fetch_all": "获取全部",
-    "subscription_label": "订阅类型",
-    "base_quota": "基础额度",
-    "free_trial": "免费试用",
-    "trial_active": "试用中",
-    "trial_expired": "已过期"
   },
   "vertex_import": {
     "title": "Vertex JSON 登录",
@@ -1605,17 +1642,8 @@
     "kimi_oauth_status_error": "认证失败:",
     "kimi_oauth_start_error": "启动 Kimi OAuth 失败:",
     "kimi_oauth_polling_error": "检查认证状态失败:",
-    "qwen_oauth_title": "Qwen OAuth",
-    "qwen_oauth_button": "开始 Qwen 登录",
-    "qwen_oauth_hint": "通过设备授权流程登录 Qwen 服务，自动获取并保存认证文件。",
-    "qwen_oauth_url_label": "授权链接:",
     "qwen_open_link": "打开链接",
     "qwen_copy_link": "复制链接",
-    "qwen_oauth_status_waiting": "等待认证中...",
-    "qwen_oauth_status_success": "认证成功！",
-    "qwen_oauth_status_error": "认证失败:",
-    "qwen_oauth_start_error": "启动 Qwen OAuth 失败:",
-    "qwen_oauth_polling_error": "检查认证状态失败:",
     "oauth_callback_label": "回调 URL",
     "oauth_callback_placeholder": "http://localhost:1455/auth/callback?code=...&state=...",
     "oauth_callback_hint": "远程浏览器模式：当授权跳转到 http://localhost:... 后，复制完整 URL 并提交到这里。",
@@ -1627,34 +1655,6 @@
     "oauth_callback_status_success": "回调 URL 已提交，等待认证中...",
     "oauth_callback_status_error": "回调 URL 提交失败:",
     "missing_state": "无法获取认证状态参数",
-    "iflow_oauth_title": "iFlow OAuth",
-    "iflow_oauth_button": "开始 iFlow 登录",
-    "iflow_oauth_hint": "通过 OAuth 流程登录 iFlow 服务，自动获取并保存认证文件。",
-    "iflow_oauth_url_label": "授权链接:",
-    "iflow_open_link": "打开链接",
-    "iflow_copy_link": "复制链接",
-    "iflow_oauth_status_waiting": "等待认证中...",
-    "iflow_oauth_status_success": "认证成功！",
-    "iflow_oauth_status_error": "认证失败:",
-    "iflow_oauth_start_error": "启动 iFlow OAuth 失败:",
-    "iflow_oauth_polling_error": "检查认证状态失败:",
-    "iflow_cookie_title": "iFlow Cookie 登录",
-    "iflow_cookie_label": "Cookie 内容:",
-    "iflow_cookie_placeholder": "填入BXAuth值 以BXAuth=开头",
-    "iflow_cookie_hint": "直接提交 Cookie 以完成登录（无需打开授权链接），服务端将自动保存凭据。",
-    "iflow_cookie_key_hint": "提示：需在平台上先创建 Key。",
-    "iflow_cookie_button": "提交 Cookie 登录",
-    "iflow_cookie_status_success": "Cookie 登录成功，凭据已保存。",
-    "iflow_cookie_status_error": "Cookie 登录失败:",
-    "iflow_cookie_status_duplicate": "配置文件重复:",
-    "iflow_cookie_start_error": "提交 Cookie 登录失败:",
-    "iflow_cookie_config_duplicate": "检测到配置文件已存在（重复），如需重新保存请先删除原文件后重试。",
-    "iflow_cookie_required": "请先填写 Cookie 内容",
-    "iflow_cookie_result_title": "Cookie 登录结果",
-    "iflow_cookie_result_email": "账号",
-    "iflow_cookie_result_expired": "过期时间",
-    "iflow_cookie_result_path": "保存路径",
-    "iflow_cookie_result_type": "类型",
     "remote_access_disabled": "远程访问不支持此登录方式，请从本地 (localhost) 访问",
     "kiro_oauth_title": "Kiro OAuth",
     "kiro_oauth_hint": "通过 AWS SSO 登录 Kiro 服务，支持 Builder ID 和 Identity Center (IDC) 两种方式，或直接导入 Kiro IDE 的 refreshToken。",
@@ -1674,7 +1674,12 @@
     "kiro_token_import_button": "导入 Token",
     "kiro_token_required": "请先填写 refreshToken",
     "kiro_token_import_success": "Kiro Token 导入成功",
-    "kiro_token_import_error": "Kiro Token 导入失败:"
+    "kiro_token_import_error": "Kiro Token 导入失败:",
+    "kimi_ai_oauth_title": "Kimi.ai 海外版登录",
+    "kimi_ai_oauth_desc": "通过 auth.kimi.ai 授权连接海外 Kimi Coding Plan（api.kimi.ai/coding）。",
+    "xai_device_oauth_label": "使用 RFC 8628 设备码登录（免浏览器回调）",
+    "xai_api_key_section": "xAI (Grok) API 密钥",
+    "interactions_api_key_section": "Google Interactions API 密钥"
   },
   "usage_stats": {
     "title": "使用统计",
@@ -3739,7 +3744,15 @@
     "diff_tile_duplicates": "清理重复",
     "import_removes_title": "导入会删除 {{count}} 个现有配置",
     "import_removes_desc": "文件里没有的配置会被移除，下面红色划线的就是它们。确认无误再导入。",
-    "confirm_import_with_removals": "导入并删除 {{count}} 项"
+    "confirm_import_with_removals": "导入并删除 {{count}} 项",
+    "claude_gzip_label": "上游请求体 Gzip 压缩",
+    "claude_gzip_hint": "发往 api.anthropic.com 且大于 4 KB 的请求体自动 Gzip 压缩（遇 415/400 自动回退无压缩重试）。",
+    "claude_gzip_follow": "跟随全局配置",
+    "claude_gzip_on": "强制开启",
+    "claude_gzip_off": "强制关闭",
+    "vertex_stream_func_args_label": "函数调用参数流式输出",
+    "vertex_stream_func_args_hint": "开启 Vertex AI 函数调用参数的增量流式返回（streamFunctionCallArguments）。",
+    "vertex_max_context_placeholder": "最大上下文 (可选)"
   },
   "request_logs": {
     "col_tokens": "Token",
@@ -4555,7 +4568,20 @@
         "hour": "{{count}} 小时",
         "day": "{{count}} 天"
       }
-    }
+    },
+    "sticky_rebind_on_label": "故障重绑策略",
+    "sticky_rebind_on_hint": "控制已绑定账号报错时何时允许重绑到其他账号。",
+    "sticky_rebind_follow": "跟随全局默认",
+    "sticky_rebind_any": "任意可恢复错误即重绑 (any)",
+    "sticky_rebind_quota": "仅配额耗尽/429 时重绑 (quota)",
+    "sticky_rebind_never": "严格固定不自动重绑 (never)",
+    "sticky_rebind_models_label": "严格固定例外模型",
+    "sticky_rebind_models_hint": "逗号分隔模型名（自动忽略思考后缀），命中模型强制保持固定绑定。",
+    "sticky_release_session_placeholder": "输入 session_id 释放单会话",
+    "sticky_release_session_btn": "释放会话",
+    "sticky_release_all_btn": "释放全部粘性绑定",
+    "sticky_release_session_done": "指定会话亲和绑定已释放",
+    "sticky_release_all_done": "全部会话亲和绑定已在线释放"
   },
   "end_users": {
     "title": "门户账号",
@@ -4966,7 +4992,11 @@
     "codex_oauth_admission_desc": "仅作用于开启官方客户端限制的 Codex OAuth 账号；预设签名由服务端维护。",
     "codex_oauth_admission_empty": "服务器没有返回可用的固定允许客户端预设。",
     "codex_oauth_admission_trace_hint": "检测顺序是账号级预设优先，然后才是这里的全局预设。拒绝日志会记录命中原因和两级 preset 列表，便于追踪。",
-    "no_match_found": "未找到匹配"
+    "no_match_found": "未找到匹配",
+    "toast_etag_conflict": "配置文件已被其他终端修改（ETag 冲突），请重新加载最新配置后再保存。",
+    "etag_conflict_title": "检测到配置并发修改冲突",
+    "etag_conflict_desc": "服务端 config.yaml 在您编辑期间已被其他会话更新（HTTP 412 ETag 不匹配）。为防止覆盖他人更改，请重新加载最新配置。",
+    "etag_conflict_reload": "重新加载最新配置"
   },
   "auto_update": {
     "title": "发现新版本",
@@ -5120,14 +5150,6 @@
         "name": "Grok",
         "tagline": "SuperGrok / X Premium 订阅账号"
       },
-      "iflow": {
-        "name": "iFlow",
-        "tagline": "iFlow 账号"
-      },
-      "qwen": {
-        "name": "Qwen",
-        "tagline": "通义账号 · Qwen Code"
-      },
       "kimi": {
         "name": "Kimi",
         "tagline": "Kimi 账号 · Kimi Code"
@@ -5139,6 +5161,23 @@
       "auth_file": {
         "name": "认证文件",
         "tagline": "已有的 JSON 认证文件，可一次导入多个"
+      },
+      "copilot": {
+        "name": "GitHub Copilot",
+        "tagline": "GitHub 设备码授权 · Copilot 模型"
+      },
+      "meta": {
+        "name": "Meta Muse",
+        "tagline": "Meta 设备码授权 · Muse Code / Ember"
+      },
+      "google_ultra": {
+        "name": "Google AI Ultra",
+        "tagline": "Google 账号 · 独立配额授权"
+      },
+      "kimi_ai": {
+        "name": "Kimi.ai (国际版)",
+        "tagline": "通过 auth.kimi.ai 设备码授权连接 api.kimi.ai/coding",
+        "summary": "使用 Kimi.ai 国际版账号完成设备码登录"
       }
     },
     "methods": {
@@ -5282,7 +5321,6 @@
       "iflow_step_2": "打开开发者工具 → Application（应用）→ Cookies，选中 iflow.cn。",
       "iflow_step_3": "复制完整的 Cookie（需包含 BXAuth），粘贴到下面。",
       "iflow_label": "iFlow Cookie",
-      "iflow_placeholder": "BXAuth=…; …",
       "iflow_ok": "包含 BXAuth 登录令牌",
       "iflow_missing_bxauth": "没有找到 BXAuth，通常是没登录或复制不完整。",
       "iflow_submit": "导入 Cookie",
@@ -7890,6 +7928,10 @@
       "codex": {
         "title": "Codex 客户端准入",
         "desc": "开启了「只允许官方 Codex 客户端」的账号，还接受哪些客户端。确认后立即生效。"
+      },
+      "codex_live": {
+        "title": "Codex Live WebRTC 媒体中继",
+        "desc": "基于 Pion WebRTC 的进程内实时语音双端中继（/v1/live 与 /v1/realtime/calls），支持账号出口代理收敛、旁路计费与词库审计。"
       }
     },
     "fields": {
@@ -8076,6 +8118,35 @@
       "kimi_version": {
         "label": "X-Msh-Version",
         "desc": "默认 1.10.6。"
+      },
+      "codex_live_enabled": {
+        "label": "启用 Pion WebRTC 媒体中继",
+        "desc": "开启后在当前节点进程内桥接上下游 Opus RTP 音频流与 oai-events 数据通道；关闭时退回纯 SDP 信令转发。",
+        "warning": "需在灰云（DNS-only）或直连公网边缘节点开启，并在防火墙与容器映射开放对应的宿主机 UDP 端口段。"
+      },
+      "codex_live_max_sessions": {
+        "label": "单节点最大并发路数",
+        "desc": "当前实例允许同时承载的 WebRTC 实时语音会话上限（默认 32）。"
+      },
+      "codex_live_public_ip": {
+        "label": "节点直连公网 IP",
+        "desc": "写入下游 ICE Host Candidate（NAT 1:1 映射），供客户端通过公网直连媒体端口。"
+      },
+      "codex_live_udp_port_min": {
+        "label": "媒体 UDP 起始端口",
+        "desc": "分配给 WebRTC 媒体会话的宿主机 UDP 端口池下界（与结束端口成对填写）。"
+      },
+      "codex_live_udp_port_max": {
+        "label": "媒体 UDP 结束端口",
+        "desc": "UDP 端口池上界，可用端口总数至少为「最大并发路数 × 2」。"
+      },
+      "codex_live_disable_private_ips": {
+        "label": "阻断私网远端候选地址",
+        "desc": "拒绝来自内网、回环及链路本地网段的下游 WebRTC 远端候选，防止 SSRF 内网探测。"
+      },
+      "codex_live_ice_servers": {
+        "label": "STUN / TURN 服务器列表",
+        "desc": "每行填写一个 stun:、stuns:、turn: 或 turns: 地址，用于辅助 NAT 穿透。"
       }
     },
     "errors": {
@@ -8085,7 +8156,12 @@
       "min": "不能小于 {{min}}",
       "range": "请输入 {{min}}–{{max}} 之间的整数",
       "summary": "有 {{count}} 项设置需要修改，已在对应位置标出。",
-      "proxy_url": "代理地址不完整或协议不受支持"
+      "proxy_url": "代理地址不完整或协议不受支持",
+      "public_ip": "请输入有效的 IPv4 或 IPv6 地址",
+      "ice_servers": "每行需以 stun:、stuns:、turn: 或 turns: 开头且不含空格",
+      "udp_port_pair": "UDP 起始端口与结束端口必须同时填写或同时留空",
+      "udp_port_order": "结束端口不能小于起始端口",
+      "udp_port_capacity": "当前并发路数至少需要 {{required}} 个连续 UDP 端口"
     },
     "payload": {
       "default": {
@@ -8150,10 +8226,28 @@
           "default-raw": "补全缺省参数（原始 JSON）",
           "override": "强制覆盖参数",
           "override-raw": "强制覆盖参数（原始 JSON）",
-          "filter": "移除参数"
+          "filter": "移除参数",
+          "replace": "文本替换 (replace)"
         },
         "dropped": "{{section}}的规则 {{n}} 没有参与：参数 {{param}} 的值不是合法 JSON，保存时这条规则会被丢弃",
-        "body_after": "改写后的完整请求体"
+        "body_after": "改写后的完整请求体",
+        "param_replaced": "已替换"
+      },
+      "replace": {
+        "title": "文本与正则替换",
+        "desc": "按消息角色位置或 JSON 路径对请求文本执行字面量或 Go RE2 正则替换。",
+        "target_mode": "定位方式",
+        "target_role": "按消息角色定位",
+        "target_paths": "按 JSON 路径定位",
+        "paths_label": "目标 JSON 路径（逗号分隔）",
+        "role_label": "消息角色",
+        "all_messages": "匹配该角色全部消息",
+        "items_label": "替换映射列表（按顺序依次执行）",
+        "mode_literal": "字面量替换",
+        "mode_regex": "RE2 正则",
+        "from_placeholder": "原文本",
+        "pattern_placeholder": "正则表达式 (RE2)",
+        "to_placeholder": "替换为"
       }
     },
     "groups_label": "配置分组",

@@ -603,7 +603,35 @@
     "openai_test_all_partial": "Test completed: {{success}} passed, {{failed}} failed",
     "search_placeholder": "Search configs (keys, URLs, models...)",
     "search_empty_title": "No matching configs",
-    "search_empty_desc": "Try a different keyword or clear the search box"
+    "search_empty_desc": "Try a different keyword or clear the search box",
+    "zhipu": {
+      "title": "Zhipu GLM",
+      "description": "Adaptive multi-protocol routing across Chat Completions (Coding Plan v4), Responses, and Anthropic for GLM-5.1 / GLM-4.7.",
+      "protocol_label": "Upstream Protocol"
+    },
+    "deepseek": {
+      "title": "DeepSeek",
+      "description": "Supports api.deepseek.com Chat Completions (with reasoning_content tool-call continuity) and Anthropic-compatible protocol.",
+      "protocol_label": "Upstream Protocol"
+    },
+    "minimax": {
+      "title": "MiniMax",
+      "description": "Supports api.minimax.io / api.minimaxi.com Chat Completions, Responses, Anthropic, and image generation.",
+      "protocol_label": "Upstream Protocol"
+    },
+    "typesafe": {
+      "title": "TypeSafe / Jev",
+      "description": "Native non-streaming POST /v1/systemone formal verification channel (default model jev-latest, $0.042/1M input fallback pricing).",
+      "endpoint_hint": "Public endpoint: POST /v1/systemone (returns 404 on non-SystemOne endpoints)"
+    },
+    "sub2api_common": {
+      "add_key": "Add Key",
+      "name_placeholder": "Channel name (optional, e.g. Primary Pool)",
+      "api_key_placeholder": "Enter upstream API key",
+      "base_url_placeholder": "Upstream Base URL (blank uses official default)",
+      "prefix_placeholder": "Model prefix (optional)",
+      "empty": "No keys configured yet. Click Add Key to create one."
+    }
   },
   "auth_files": {
     "sort_label": "Sort accounts",
@@ -1266,7 +1294,34 @@
     "detail_models_enabled": "{{model}} enabled",
     "detail_models_disabled": "{{model}} disabled",
     "detail_models_toggle_failed": "Could not change the model switch",
-    "detail_models_toggle_aria": "Enable {{model}}"
+    "detail_models_toggle_aria": "Enable {{model}}",
+    "v8_section_title": "Runtime Verification & Codex Controls",
+    "v8_field_saved": "Credential policy saved",
+    "renewal_state_label": "Renewal state",
+    "verify_probe_title": "1-Token Isolated Probe",
+    "verify_probe_desc": "Run an account-pinned 1-token inference check in an isolated session.",
+    "verify_probe_btn": "Verify Now",
+    "verify_probe_running": "Verifying…",
+    "verify_probe_ok": "Verified · {{model}} · {{ms}} ms",
+    "verify_probe_failed": "Verification probe failed",
+    "release_sticky_title": "Release Sticky Sessions",
+    "release_sticky_desc": "Release all active session-affinity bindings pinned to this credential online.",
+    "release_sticky_btn": "Release Bindings",
+    "sticky_released_toast": "Released sticky session bindings for this credential",
+    "siwc_title": "SIWC Secondary Partition",
+    "siwc_desc": "Bind a Sign in with ChatGPT token and route non-Codex-CLI traffic through SIWC.",
+    "siwc_bind_btn": "Bind SIWC",
+    "siwc_use_toggle": "Route non-CLI via SIWC",
+    "siwc_paste_hint": "Paste the callback URL after authorizing in your browser:",
+    "siwc_bind_submitted": "SIWC callback submitted",
+    "siwc_bind_failed": "SIWC binding failed",
+    "siwc_status_off": "Off",
+    "siwc_status_valid": "Valid",
+    "siwc_status_invalid": "Invalid",
+    "codex_disable_image_gen_title": "Disable Image Generation",
+    "codex_disable_image_gen_desc": "Strip built-in image tools and skip /v1/images requests for this credential.",
+    "codex_http_to_ws_title": "Convert HTTP to WebSocket",
+    "codex_http_to_ws_desc": "Upgrade HTTP Responses requests on this credential to upstream WebSocket transport."
   },
   "antigravity_quota": {
     "title": "Antigravity Quota",
@@ -1403,24 +1458,6 @@
     "refresh_button": "Refresh Quota",
     "fetch_all": "Fetch All",
     "remaining_amount": "Remaining {{count}}"
-  },
-  "kiro_quota": {
-    "title": "Kiro Quota",
-    "empty_title": "No Kiro Auth Files",
-    "empty_desc": "Upload a Kiro credential to view remaining quota.",
-    "idle": "Not loaded. Click Refresh Button.",
-    "loading": "Loading quota...",
-    "load_failed": "Failed to load quota: {{message}}",
-    "missing_auth_index": "Auth file missing auth_index",
-    "empty": "No quota data available",
-    "suspended": "Account temporarily suspended",
-    "refresh_button": "Refresh Quota",
-    "fetch_all": "Fetch All",
-    "subscription_label": "Subscription",
-    "base_quota": "Base Quota",
-    "free_trial": "Free Trial",
-    "trial_active": "Active",
-    "trial_expired": "Expired"
   },
   "vertex_import": {
     "title": "Vertex JSON Login",
@@ -1603,17 +1640,8 @@
     "kimi_oauth_status_error": "Authentication failed:",
     "kimi_oauth_start_error": "Failed to start Kimi OAuth:",
     "kimi_oauth_polling_error": "Failed to check authentication status:",
-    "qwen_oauth_title": "Qwen OAuth",
-    "qwen_oauth_button": "Start Qwen Login",
-    "qwen_oauth_hint": "Login to Qwen service through device authorization flow, automatically obtain and save authentication files.",
-    "qwen_oauth_url_label": "Authorization URL:",
     "qwen_open_link": "Open Link",
     "qwen_copy_link": "Copy Link",
-    "qwen_oauth_status_waiting": "Waiting for authentication...",
-    "qwen_oauth_status_success": "Authentication successful!",
-    "qwen_oauth_status_error": "Authentication failed:",
-    "qwen_oauth_start_error": "Failed to start Qwen OAuth:",
-    "qwen_oauth_polling_error": "Failed to check authentication status:",
     "oauth_callback_label": "Callback URL",
     "oauth_callback_placeholder": "http://localhost:1455/auth/callback?code=...&state=...",
     "oauth_callback_hint": "Remote browser mode: after the provider redirects to http://localhost:..., copy the full URL and submit it here.",
@@ -1625,34 +1653,6 @@
     "oauth_callback_status_success": "Callback URL submitted, waiting for authentication...",
     "oauth_callback_status_error": "Callback URL submission failed:",
     "missing_state": "Unable to retrieve authentication state parameter",
-    "iflow_oauth_title": "iFlow OAuth",
-    "iflow_oauth_button": "Start iFlow Login",
-    "iflow_oauth_hint": "Login to iFlow service through OAuth flow, automatically obtain and save authentication files.",
-    "iflow_oauth_url_label": "Authorization URL:",
-    "iflow_open_link": "Open Link",
-    "iflow_copy_link": "Copy Link",
-    "iflow_oauth_status_waiting": "Waiting for authentication...",
-    "iflow_oauth_status_success": "Authentication successful!",
-    "iflow_oauth_status_error": "Authentication failed:",
-    "iflow_oauth_start_error": "Failed to start iFlow OAuth:",
-    "iflow_oauth_polling_error": "Failed to check authentication status:",
-    "iflow_cookie_title": "iFlow Cookie Login",
-    "iflow_cookie_label": "Cookie Value:",
-    "iflow_cookie_placeholder": "Enter the BXAuth value, starting with BXAuth=",
-    "iflow_cookie_hint": "Submit an existing cookie to finish login without opening the authorization link; the credential file will be saved automatically.",
-    "iflow_cookie_key_hint": "Note: Create a key on the platform first.",
-    "iflow_cookie_button": "Submit Cookie Login",
-    "iflow_cookie_status_success": "Cookie login succeeded and credentials are saved.",
-    "iflow_cookie_status_error": "Cookie login failed:",
-    "iflow_cookie_status_duplicate": "Duplicate config:",
-    "iflow_cookie_start_error": "Failed to submit cookie login:",
-    "iflow_cookie_config_duplicate": "A config file already exists (duplicate). Remove the existing file and try again if you want to re-save it.",
-    "iflow_cookie_required": "Please provide the Cookie value first.",
-    "iflow_cookie_result_title": "Cookie Login Result",
-    "iflow_cookie_result_email": "Account",
-    "iflow_cookie_result_expired": "Expires At",
-    "iflow_cookie_result_path": "Saved Path",
-    "iflow_cookie_result_type": "Type",
     "remote_access_disabled": "This login method is not available for remote access. Please access from localhost.",
     "kiro_oauth_title": "Kiro OAuth",
     "kiro_oauth_hint": "Login to Kiro service via AWS SSO, supporting Builder ID and Identity Center (IDC), or import refreshToken from Kiro IDE directly.",
@@ -1672,7 +1672,12 @@
     "kiro_token_import_button": "Import Token",
     "kiro_token_required": "Please enter refreshToken first",
     "kiro_token_import_success": "Kiro Token imported successfully",
-    "kiro_token_import_error": "Kiro Token import failed:"
+    "kiro_token_import_error": "Kiro Token import failed:",
+    "kimi_ai_oauth_title": "Kimi.ai Global OAuth",
+    "kimi_ai_oauth_desc": "Authorize via auth.kimi.ai for overseas Kimi Coding Plan (api.kimi.ai/coding).",
+    "xai_device_oauth_label": "Sign in with RFC 8628 Device Code (headless)",
+    "xai_api_key_section": "xAI (Grok) API Keys",
+    "interactions_api_key_section": "Google Interactions API Keys"
   },
   "usage_stats": {
     "title": "Usage Statistics",
@@ -4260,7 +4265,20 @@
         "day_one": "{{count}} day",
         "day_other": "{{count}} days"
       }
-    }
+    },
+    "sticky_rebind_on_label": "Failure Rebind Policy",
+    "sticky_rebind_on_hint": "Control when upstream errors allow a sticky session to rebind to another credential.",
+    "sticky_rebind_follow": "Follow global default",
+    "sticky_rebind_any": "Rebind on any retryable failure (any)",
+    "sticky_rebind_quota": "Rebind only on quota / 429 (quota)",
+    "sticky_rebind_never": "Keep strictly pinned (never)",
+    "sticky_rebind_models_label": "Strictly Pinned Models",
+    "sticky_rebind_models_hint": "Comma-separated model IDs (thinking suffixes ignored) forced to never rebind.",
+    "sticky_release_session_placeholder": "Enter session_id to release",
+    "sticky_release_session_btn": "Release Session",
+    "sticky_release_all_btn": "Release All Sticky Bindings",
+    "sticky_release_session_done": "Session affinity binding released",
+    "sticky_release_all_done": "All session affinity bindings released online"
   },
   "end_users": {
     "title": "Portal Accounts",
@@ -4611,14 +4629,6 @@
         "name": "Grok",
         "tagline": "SuperGrok / X Premium subscription"
       },
-      "iflow": {
-        "name": "iFlow",
-        "tagline": "iFlow account"
-      },
-      "qwen": {
-        "name": "Qwen",
-        "tagline": "Qwen account · Qwen Code"
-      },
       "kimi": {
         "name": "Kimi",
         "tagline": "Kimi account · Kimi Code"
@@ -4630,6 +4640,23 @@
       "auth_file": {
         "name": "Auth files",
         "tagline": "Existing JSON auth files, several at once"
+      },
+      "copilot": {
+        "name": "GitHub Copilot",
+        "tagline": "GitHub Device Flow · Copilot Models"
+      },
+      "meta": {
+        "name": "Meta Muse",
+        "tagline": "Meta Device Flow · Muse Code / Ember"
+      },
+      "google_ultra": {
+        "name": "Google AI Ultra",
+        "tagline": "Google Account · Per-User Quota OAuth"
+      },
+      "kimi_ai": {
+        "name": "Kimi.ai (Global)",
+        "tagline": "Device code sign-in via auth.kimi.ai for api.kimi.ai/coding",
+        "summary": "Approve a device code with your Kimi.ai Global account"
       }
     },
     "methods": {
@@ -4773,7 +4800,6 @@
       "iflow_step_2": "Open developer tools → Application → Cookies and select iflow.cn.",
       "iflow_step_3": "Copy the whole cookie (it must include BXAuth) and paste it below.",
       "iflow_label": "iFlow cookie",
-      "iflow_placeholder": "BXAuth=…; …",
       "iflow_ok": "Contains the BXAuth session token",
       "iflow_missing_bxauth": "No BXAuth found — usually not signed in, or only part of the cookie was copied.",
       "iflow_submit": "Import cookie",
@@ -5471,7 +5497,15 @@
     "import_removes_title_one": "This import removes {{count}} existing configuration",
     "import_removes_title_other": "This import removes {{count}} existing configurations",
     "import_removes_desc": "Configurations missing from the file are removed — they're struck through in red below. Import only if that's intended.",
-    "confirm_import_with_removals": "Import and remove {{count}}"
+    "confirm_import_with_removals": "Import and remove {{count}}",
+    "claude_gzip_label": "Upstream Request Gzip Compression",
+    "claude_gzip_hint": "Compress request bodies >= 4 KB sent to api.anthropic.com with automatic uncompressed retry on 415/400.",
+    "claude_gzip_follow": "Follow global setting",
+    "claude_gzip_on": "Always enabled",
+    "claude_gzip_off": "Always disabled",
+    "vertex_stream_func_args_label": "Stream Function Call Arguments",
+    "vertex_stream_func_args_hint": "Enable incremental streaming for Vertex AI function call arguments.",
+    "vertex_max_context_placeholder": "Max context (opt.)"
   },
   "logs_page": {
     "error_log_files": "Error Log Files",
@@ -6424,7 +6458,11 @@
     "codex_oauth_admission_desc": "Applies only to Codex OAuth accounts that have \"only official Codex clients\" enabled. Presets are fixed server-side signatures; Claude Code must match both Originator and User-Agent.",
     "codex_oauth_admission_empty": "No fixed allowed-client presets are available from the server.",
     "codex_oauth_admission_trace_hint": "Account-level presets are checked first, then these global presets. Rejections log the matched reason and both preset lists for tracing.",
-    "no_match_found": "No match found"
+    "no_match_found": "No match found",
+    "toast_etag_conflict": "Configuration was modified concurrently (ETag mismatch). Reload the latest config before saving.",
+    "etag_conflict_title": "Concurrent Configuration Conflict",
+    "etag_conflict_desc": "The server's config.yaml was updated by another session while you were editing (HTTP 412 ETag mismatch). Reload the latest file to avoid overwriting concurrent changes.",
+    "etag_conflict_reload": "Reload Latest Config"
   },
   "auto_update": {
     "title": "New Version Found",
@@ -7928,6 +7966,10 @@
       "codex": {
         "title": "Codex client admission",
         "desc": "Which other clients are accepted by accounts that only allow the official Codex client. Applies immediately."
+      },
+      "codex_live": {
+        "title": "Codex Live WebRTC Media Relay",
+        "desc": "In-process Pion WebRTC media relay for /v1/live and /v1/realtime/calls with per-account proxy convergence, usage accounting, and word-policy checks."
       }
     },
     "fields": {
@@ -8114,6 +8156,35 @@
       "kimi_version": {
         "label": "X-Msh-Version",
         "desc": "Default 1.10.6."
+      },
+      "codex_live_enabled": {
+        "label": "Enable Pion WebRTC media relay",
+        "desc": "Bridge downstream and upstream Opus RTP tracks and oai-events DataChannels in-process; falls back to SDP signaling passthrough when off.",
+        "warning": "Enable only on DNS-only (grey-cloud) or direct-public-IP edge nodes with the configured host UDP port range exposed."
+      },
+      "codex_live_max_sessions": {
+        "label": "Max concurrent sessions",
+        "desc": "Maximum concurrent WebRTC voice sessions allowed on this node (default 32)."
+      },
+      "codex_live_public_ip": {
+        "label": "Node public IP",
+        "desc": "Advertised as a 1:1 NAT ICE host candidate so clients can reach this node's UDP ports."
+      },
+      "codex_live_udp_port_min": {
+        "label": "UDP port range start",
+        "desc": "Lower bound of the ephemeral UDP port pool for WebRTC media (must be paired with end port)."
+      },
+      "codex_live_udp_port_max": {
+        "label": "UDP port range end",
+        "desc": "Upper bound of the UDP port pool; total ports must be at least max-sessions × 2."
+      },
+      "codex_live_disable_private_ips": {
+        "label": "Block private remote candidates",
+        "desc": "Reject downstream ICE candidates in loopback, link-local, or RFC1918 private ranges to prevent SSRF."
+      },
+      "codex_live_ice_servers": {
+        "label": "STUN / TURN servers",
+        "desc": "One stun:, stuns:, turn:, or turns: URL per line for NAT traversal."
       }
     },
     "errors": {
@@ -8124,7 +8195,12 @@
       "range": "Enter a whole number from {{min}} to {{max}}",
       "summary_one": "{{count}} setting needs fixing — it's marked in place.",
       "summary_other": "{{count}} settings need fixing — they're marked in place.",
-      "proxy_url": "The proxy address is incomplete or uses an unsupported protocol"
+      "proxy_url": "The proxy address is incomplete or uses an unsupported protocol",
+      "public_ip": "Enter a valid IPv4 or IPv6 address",
+      "ice_servers": "Each line must start with stun:, stuns:, turn:, or turns: without spaces",
+      "udp_port_pair": "UDP start and end ports must both be set or both left blank",
+      "udp_port_order": "End port must be greater than or equal to start port",
+      "udp_port_capacity": "At least {{required}} UDP ports are required for the configured max sessions"
     },
     "payload": {
       "default": {
@@ -8190,10 +8266,28 @@
           "default-raw": "Fill in missing parameters (raw JSON)",
           "override": "Force parameters",
           "override-raw": "Force parameters (raw JSON)",
-          "filter": "Remove parameters"
+          "filter": "Remove parameters",
+          "replace": "Text replace (replace)"
         },
         "dropped": "{{section}} rule {{n}} did not run: the value of {{param}} is not valid JSON, so saving would drop the rule",
-        "body_after": "Full body after the rules"
+        "body_after": "Full body after the rules",
+        "param_replaced": "Replaced"
+      },
+      "replace": {
+        "title": "Text & Regex Replacement",
+        "desc": "Apply ordered literal or Go RE2 regex replacements by message role or JSON paths.",
+        "target_mode": "Target Mode",
+        "target_role": "By message role",
+        "target_paths": "By JSON paths",
+        "paths_label": "Target JSON paths (comma-separated)",
+        "role_label": "Message role",
+        "all_messages": "All messages of role",
+        "items_label": "Ordered Replacements",
+        "mode_literal": "Literal",
+        "mode_regex": "RE2 Regex",
+        "from_placeholder": "Source text",
+        "pattern_placeholder": "Regex pattern (RE2)",
+        "to_placeholder": "Replacement"
       }
     },
     "groups_label": "Config groups",

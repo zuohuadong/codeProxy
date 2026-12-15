@@ -1,5 +1,6 @@
 import type {
   RoutingDistribution,
+  RoutingRebindPolicy,
   RoutingScheduling,
   RoutingStrategy,
 } from "./types";
@@ -90,12 +91,27 @@ export function parseScheduling(record: Record<string, unknown> | null | undefin
     ? (record.sticky as Record<string, unknown>)
     : {}) as Record<string, unknown>;
 
+  const rawRebind = String(record["sticky-rebind-on"] ?? nested["rebind-on"] ?? "")
+    .trim()
+    .toLowerCase();
+  const rebindOn: "" | RoutingRebindPolicy =
+    rawRebind === "any" || rawRebind === "quota" || rawRebind === "never" ? rawRebind : "";
+  const rawModels = record["sticky-rebind-on-models"] ?? nested["rebind-on-models"];
+  const rebindOnModelsText = Array.isArray(rawModels)
+    ? rawModels
+        .map((m) => String(m ?? "").trim())
+        .filter(Boolean)
+        .join(", ")
+    : "";
+
   return {
     distribution: normalizeDistribution(distributionRaw),
     sticky: {
       enabled: stickyEnabled,
       maxRequests: readNumericText(record["sticky-max-requests"] ?? nested["max-requests"]),
       releaseAtLoad: readNumericText(record["sticky-release-at-load"] ?? nested["release-at-load"]),
+      rebindOn,
+      rebindOnModelsText,
     },
   };
 }
@@ -124,6 +140,20 @@ export function serializeScheduling(scheduling: RoutingScheduling): Record<strin
     if (maxRequests !== null) sticky["max-requests"] = maxRequests;
     const releaseAtLoad = parseLoadRatioText(scheduling.sticky.releaseAtLoad);
     if (releaseAtLoad !== null) sticky["release-at-load"] = releaseAtLoad;
+    if (
+      scheduling.sticky.rebindOn === "any" ||
+      scheduling.sticky.rebindOn === "quota" ||
+      scheduling.sticky.rebindOn === "never"
+    ) {
+      sticky["rebind-on"] = scheduling.sticky.rebindOn;
+    }
+    const rebindModels = (scheduling.sticky.rebindOnModelsText ?? "")
+      .split(/[,\n]+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+    if (rebindModels.length > 0) {
+      sticky["rebind-on-models"] = Array.from(new Set(rebindModels));
+    }
   }
   const out: Record<string, unknown> = { distribution: scheduling.distribution };
   if (Object.keys(sticky).length > 0) out.sticky = sticky;

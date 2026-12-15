@@ -25,6 +25,7 @@ import {
 import { searchConfig } from "./configSearch";
 import { PayloadRuleDryRun } from "./PayloadRuleDryRun";
 import { PayloadFilterRulesEditor, PayloadRulesEditor } from "./PayloadRuleEditors";
+import { PayloadReplaceRulesEditor } from "./PayloadReplaceRulesEditor";
 import { ResourceProfileBanner } from "./ResourceProfileBanner";
 import { useSectionScrollSpy } from "./useSectionScrollSpy";
 
@@ -224,6 +225,11 @@ export function VisualConfigEditor({
             rules={values.payloadFilterRules}
             disabled={databaseLocked}
             onChange={(payloadFilterRules) => onChange({ payloadFilterRules })}
+          />
+          <PayloadReplaceRulesEditor
+            rules={values.payloadReplaceRules}
+            disabled={databaseLocked}
+            onChange={(payloadReplaceRules) => onChange({ payloadReplaceRules })}
           />
           {payloadDryRun ? <PayloadRuleDryRun values={values} /> : null}
         </div>

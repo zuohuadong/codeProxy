@@ -24,7 +24,7 @@ const REAUTHORIZABLE_PROVIDERS = new Set([
   "antigravity",
   "xai",
   "grok",
-  "iflow",
+  "kimi",
   "qwen",
   "kimi",
 ]);

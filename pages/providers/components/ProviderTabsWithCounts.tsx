@@ -7,6 +7,9 @@ import iconCline from "@code-proxy/assets/icons/cline.svg";
 import iconVertex from "@code-proxy/assets/icons/vertex.svg";
 import iconOllama from "@code-proxy/assets/icons/ollama.svg";
 import iconAmp from "@code-proxy/assets/icons/amp.svg";
+import iconGlm from "@code-proxy/assets/icons/glm.svg";
+import iconDeepseek from "@code-proxy/assets/icons/deepseek.svg";
+import iconMinimax from "@code-proxy/assets/icons/minimax.svg";
 import iconOpenai from "@code-proxy/assets/icons/openai.svg";
 import iconOpenCodeDark from "@code-proxy/assets/icons/opencode-dark.svg";
 import iconOpenCodeLight from "@code-proxy/assets/icons/opencode-light.svg";
@@ -22,6 +25,10 @@ export type ProviderTabId =
   | "commandcode"
   | "vertex"
   | "bedrock"
+  | "zhipu"
+  | "deepseek"
+  | "minimax"
+  | "typesafe"
   | "openai"
   | "ampcode";
 
@@ -58,6 +65,10 @@ const TAB_META: Record<ProviderTabId, { icon: ReactNode }> = {
   commandcode: { icon: <SquareTerminal size={16} /> },
   vertex: { icon: <img src={iconVertex} alt="" className="size-4" /> },
   bedrock: { icon: <Cloud size={16} /> },
+  zhipu: { icon: <img src={iconGlm} alt="" className="size-4" /> },
+  deepseek: { icon: <img src={iconDeepseek} alt="" className="size-4" /> },
+  minimax: { icon: <img src={iconMinimax} alt="" className="size-4" /> },
+  typesafe: { icon: <SquareTerminal size={16} /> },
   openai: {
     icon: (
       <>

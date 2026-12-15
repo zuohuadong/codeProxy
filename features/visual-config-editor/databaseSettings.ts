@@ -36,7 +36,13 @@ const DATABASE_SETTINGS = {
   "error-logs-max-files": (v) => v.errorLogsMaxFiles,
   "usage-statistics-enabled": (v) => v.usageStatisticsEnabled,
   "kimi-header-defaults": (v) => v.kimiHeaderDefaults,
-  payload: (v) => [v.payloadDefaultRules, v.payloadOverrideRules, v.payloadFilterRules],
+  "claude-upstream-request-compression": (v) => v.claudeUpstreamRequestCompression,
+  payload: (v) => [
+    v.payloadDefaultRules,
+    v.payloadOverrideRules,
+    v.payloadFilterRules,
+    v.payloadReplaceRules,
+  ],
 } satisfies Record<string, (values: VisualConfigValues) => unknown>;
 
 type DatabaseSettingKey = keyof typeof DATABASE_SETTINGS;

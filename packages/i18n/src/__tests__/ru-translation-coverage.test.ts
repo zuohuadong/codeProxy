@@ -26,6 +26,11 @@ const hasLatinText = (value: string) => /[A-Za-z]/.test(value.replace(/\{\{[^}]+
  * read the same in a Russian UI.
  */
 const SAME_AS_ENGLISH = new Set<string>([
+  "ai_providers.zhipu.title",
+  "ai_providers.deepseek.title",
+  "ai_providers.minimax.title",
+  "ai_providers.typesafe.title",
+  "add_account.providers.kimi_ai.name",
   // Product, client and vendor names
   "common.github",
   "title.abbr",
@@ -44,10 +49,11 @@ const SAME_AS_ENGLISH = new Set<string>([
   "add_account.providers.antigravity.name",
   "add_account.providers.devin.name",
   "add_account.providers.xai.name",
-  "add_account.providers.iflow.name",
-  "add_account.providers.qwen.name",
   "add_account.providers.kimi.name",
   "add_account.providers.vertex.name",
+  "add_account.providers.google_ultra.name",
+  "add_account.providers.copilot.name",
+  "add_account.providers.meta.name",
   "auth_files.filter_qwen",
   "auth_files.filter_gemini",
   "auth_files.filter_gemini-cli",
@@ -81,8 +87,6 @@ const SAME_AS_ENGLISH = new Set<string>([
   "auth_login.antigravity_oauth_title",
   "auth_login.gemini_cli_oauth_title",
   "auth_login.kimi_oauth_title",
-  "auth_login.qwen_oauth_title",
-  "auth_login.iflow_oauth_title",
   "auth_login.kiro_oauth_title",
   "auth_files.filter_kiro",
   "auth_files.type_kiro",
@@ -153,7 +157,6 @@ const SAME_AS_ENGLISH = new Set<string>([
   // Literal examples and URLs
   "vertex_import.location_placeholder",
   "auth_login.oauth_callback_placeholder",
-  "add_account.import.iflow_placeholder",
   "add_account.credential.anthropic_session.where_url",
   "add_account.credential.codex_refresh.where_url",
   "add_account.credential.antigravity_refresh.where_url",

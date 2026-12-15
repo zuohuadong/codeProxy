@@ -4,15 +4,14 @@ import type {
   PayloadFilterRule,
   PayloadParamValueType,
   PayloadProtocol,
+  PayloadReplaceRole,
+  PayloadReplaceRule,
+  PayloadReplacementEntry,
   PayloadRule,
-  RoutingChannelGroupEntry,
-  RoutingChannelGroupMemberEntry,
-  RoutingFallback,
-  RoutingPathRouteEntry,
-  RoutingStrategy,
   VisualConfigValues,
 } from "./types";
 import { DEFAULT_VISUAL_VALUES, makeClientId } from "./types";
+import { applyCodexLiveMediaRelayToYaml, parseCodexLiveMediaRelay } from "./codexLiveSerialization";
 import {
   databaseInteger,
   effectiveConfigDocument,
@@ -21,6 +20,7 @@ import {
 } from "./databaseSettings";
 import {
   serializePayloadFilterRulesForYaml,
+  serializePayloadReplaceRulesForYaml,
   serializePayloadRulesForYaml,
 } from "./payloadSerialization";
 import {
@@ -217,6 +217,79 @@ function parsePayloadFilterRules(rules: unknown): PayloadFilterRule[] {
   });
 }
 
+function parsePayloadReplaceRules(rules: unknown): PayloadReplaceRule[] {
+  if (!Array.isArray(rules)) return [];
+
+  return rules.map((rule, index) => {
+    const record = asRecord(rule) ?? {};
+    const modelsRaw = record.models;
+    const models = Array.isArray(modelsRaw)
+      ? modelsRaw.map((model, modelIndex) => {
+          const modelRecord = asRecord(model);
+          const nameRaw =
+            typeof model === "string" ? model : (modelRecord?.name ?? modelRecord?.id ?? "");
+          const name = typeof nameRaw === "string" ? nameRaw : String(nameRaw ?? "");
+          return {
+            id: `replace-model-${index}-${modelIndex}`,
+            name,
+            protocol: parsePayloadProtocol(modelRecord?.protocol),
+          };
+        })
+      : [];
+
+    const target = asRecord(record.target) ?? {};
+    const pathsRaw = Array.isArray(target.paths)
+      ? target.paths.map((p) => String(p ?? "").trim()).filter(Boolean)
+      : [];
+    const targetMode = pathsRaw.length > 0 ? "paths" : "role";
+    const roleRaw = String(target.role ?? "user").trim().toLowerCase();
+    const role: PayloadReplaceRole =
+      roleRaw === "system" || roleRaw === "developer" ? roleRaw : "user";
+    const positionsRaw = Array.isArray(target.positions)
+      ? target.positions
+          .map((n) => Number(n))
+          .filter((n) => Number.isInteger(n) && n > 0)
+      : [];
+    const all = target.all === true || (targetMode === "role" && positionsRaw.length === 0);
+
+    const replacementsRaw = Array.isArray(record.replacements) ? record.replacements : [];
+    const replacements: PayloadReplacementEntry[] = [];
+    replacementsRaw.forEach((entry, rIndex) => {
+      const item = asRecord(entry);
+      if (!item) return;
+      if (typeof item.pattern === "string" && typeof item.replacement === "string") {
+        replacements.push({
+          id: `repl-${index}-${rIndex}`,
+          mode: "regex",
+          source: item.pattern,
+          replacement: item.replacement,
+        });
+        return;
+      }
+      const keys = Object.keys(item);
+      if (keys.length === 1) {
+        const key = keys[0]!;
+        replacements.push({
+          id: `repl-${index}-${rIndex}`,
+          mode: "literal",
+          source: key,
+          replacement: String(item[key] ?? ""),
+        });
+      }
+    });
+
+    return {
+      id: `payload-replace-rule-${index}`,
+      models,
+      targetMode,
+      role,
+      all,
+      positionsText: positionsRaw.join(", "),
+      pathsText: pathsRaw.join(", "),
+      replacements,
+    };
+  });
+}
 
 export function useVisualConfig() {
   const [visualValues, setVisualValuesState] = useState<VisualConfigValues>({
@@ -231,114 +304,115 @@ export function useVisualConfig() {
   }, [baselineValues, visualValues]);
 
   /** `live` 为 null（没读到）时，存在数据库里的设置只能按文件内容显示（通常是默认值）。 */
-  const loadVisualValuesFromYaml = useCallback(
-    (yamlContent: string, live: LiveConfig | null) => {
-      try {
-        const parsedRaw: unknown = parseYaml(yamlContent) || {};
-        const parsed = effectiveConfigDocument(asRecord(parsedRaw) ?? {}, live);
-        const tls = asRecord(parsed.tls);
-        const remoteManagement = asRecord(parsed["remote-management"]);
-        const quotaExceeded = asRecord(parsed["quota-exceeded"]);
-        const routing = asRecord(parsed.routing);
-        const payload = asRecord(parsed.payload);
-        const streaming = asRecord(parsed.streaming);
-        const autoUpdate = asRecord(parsed["auto-update"]);
-        const requestLogStorage = asRecord(parsed["request-log-storage"]);
+  const loadVisualValuesFromYaml = useCallback((yamlContent: string, live: LiveConfig | null) => {
+    try {
+      const parsedRaw: unknown = parseYaml(yamlContent) || {};
+      const parsed = effectiveConfigDocument(asRecord(parsedRaw) ?? {}, live);
+      const tls = asRecord(parsed.tls);
+      const remoteManagement = asRecord(parsed["remote-management"]);
+      const quotaExceeded = asRecord(parsed["quota-exceeded"]);
+      const routing = asRecord(parsed.routing);
+      const payload = asRecord(parsed.payload);
+      const streaming = asRecord(parsed.streaming);
+      const autoUpdate = asRecord(parsed["auto-update"]);
+      const requestLogStorage = asRecord(parsed["request-log-storage"]);
 
-        const newValues: VisualConfigValues = {
-          host: typeof parsed.host === "string" ? parsed.host : "",
-          port: String(parsed.port ?? ""),
+      const newValues: VisualConfigValues = {
+        host: typeof parsed.host === "string" ? parsed.host : "",
+        port: String(parsed.port ?? ""),
 
-          tlsEnable: Boolean(tls?.enable),
-          tlsCert: typeof tls?.cert === "string" ? tls.cert : "",
-          tlsKey: typeof tls?.key === "string" ? tls.key : "",
+        tlsEnable: Boolean(tls?.enable),
+        tlsCert: typeof tls?.cert === "string" ? tls.cert : "",
+        tlsKey: typeof tls?.key === "string" ? tls.key : "",
 
-          rmAllowRemote: Boolean(remoteManagement?.["allow-remote"]),
-          rmSecretKey:
-            typeof remoteManagement?.["secret-key"] === "string"
-              ? remoteManagement["secret-key"]
+        rmAllowRemote: Boolean(remoteManagement?.["allow-remote"]),
+        rmSecretKey:
+          typeof remoteManagement?.["secret-key"] === "string"
+            ? remoteManagement["secret-key"]
+            : "",
+        rmDisableControlPanel: Boolean(remoteManagement?.["disable-control-panel"]),
+        rmPanelRepo:
+          typeof remoteManagement?.["panel-github-repository"] === "string"
+            ? remoteManagement["panel-github-repository"]
+            : typeof remoteManagement?.["panel-repo"] === "string"
+              ? remoteManagement["panel-repo"]
               : "",
-          rmDisableControlPanel: Boolean(remoteManagement?.["disable-control-panel"]),
-          rmPanelRepo:
-            typeof remoteManagement?.["panel-github-repository"] === "string"
-              ? remoteManagement["panel-github-repository"]
-              : typeof remoteManagement?.["panel-repo"] === "string"
-                ? remoteManagement["panel-repo"]
-                : "",
 
-          authDir: typeof parsed["auth-dir"] === "string" ? parsed["auth-dir"] : "",
-          corsAllowOriginsText: parseStringListText(parsed["cors-allow-origins"]),
+        authDir: typeof parsed["auth-dir"] === "string" ? parsed["auth-dir"] : "",
+        corsAllowOriginsText: parseStringListText(parsed["cors-allow-origins"]),
 
-          debug: Boolean(parsed.debug),
-          commercialMode: Boolean(parsed["commercial-mode"]),
-          loggingToFile: Boolean(parsed["logging-to-file"]),
-          logsMaxTotalSizeMb: String(parsed["logs-max-total-size-mb"] ?? ""),
-          errorLogsMaxFiles: String(parsed["error-logs-max-files"] ?? "10"),
-          usageStatisticsEnabled: Boolean(parsed["usage-statistics-enabled"]),
-          requestLog: Boolean(parsed["request-log"]),
-          requestLogStorage: {
-            storeContent: Boolean(requestLogStorage?.["store-content"]),
-            retentionDays: String(requestLogStorage?.["retention-days"] ?? "7"),
-            contentRetentionDays: String(requestLogStorage?.["content-retention-days"] ?? "3"),
-            cleanupEnabled: requestLogStorage?.["cleanup-enabled"] !== false,
-            cleanupIntervalMinutes: String(requestLogStorage?.["cleanup-interval-minutes"] ?? "60"),
-            maxRows: String(requestLogStorage?.["max-rows"] ?? "100000"),
-            maxMetadataSizeMb: String(requestLogStorage?.["max-metadata-size-mb"] ?? "256"),
-            maxTotalSizeMb: String(requestLogStorage?.["max-total-size-mb"] ?? "128"),
-          },
-          systemStatsCacheSeconds: String(parsed["system-stats-cache-seconds"] ?? "60"),
-          systemStatsWebSocketMaxAgeSeconds: String(
-            parsed["system-stats-websocket-max-age-seconds"] ?? "300",
-          ),
-          autoUpdateEnabled: Boolean(autoUpdate?.enabled ?? true),
-          autoUpdateChannel: normalizeAutoUpdateChannel(autoUpdate?.channel),
-          autoUpdateDockerImage:
-            typeof autoUpdate?.["docker-image"] === "string" && autoUpdate["docker-image"].trim()
-              ? autoUpdate["docker-image"]
-              : DEFAULT_VISUAL_VALUES.autoUpdateDockerImage,
+        debug: Boolean(parsed.debug),
+        commercialMode: Boolean(parsed["commercial-mode"]),
+        loggingToFile: Boolean(parsed["logging-to-file"]),
+        logsMaxTotalSizeMb: String(parsed["logs-max-total-size-mb"] ?? ""),
+        errorLogsMaxFiles: String(parsed["error-logs-max-files"] ?? "10"),
+        usageStatisticsEnabled: Boolean(parsed["usage-statistics-enabled"]),
+        requestLog: Boolean(parsed["request-log"]),
+        requestLogStorage: {
+          storeContent: Boolean(requestLogStorage?.["store-content"]),
+          retentionDays: String(requestLogStorage?.["retention-days"] ?? "7"),
+          contentRetentionDays: String(requestLogStorage?.["content-retention-days"] ?? "3"),
+          cleanupEnabled: requestLogStorage?.["cleanup-enabled"] !== false,
+          cleanupIntervalMinutes: String(requestLogStorage?.["cleanup-interval-minutes"] ?? "60"),
+          maxRows: String(requestLogStorage?.["max-rows"] ?? "100000"),
+          maxMetadataSizeMb: String(requestLogStorage?.["max-metadata-size-mb"] ?? "256"),
+          maxTotalSizeMb: String(requestLogStorage?.["max-total-size-mb"] ?? "128"),
+        },
+        systemStatsCacheSeconds: String(parsed["system-stats-cache-seconds"] ?? "60"),
+        systemStatsWebSocketMaxAgeSeconds: String(
+          parsed["system-stats-websocket-max-age-seconds"] ?? "300",
+        ),
+        autoUpdateEnabled: Boolean(autoUpdate?.enabled ?? true),
+        autoUpdateChannel: normalizeAutoUpdateChannel(autoUpdate?.channel),
+        autoUpdateDockerImage:
+          typeof autoUpdate?.["docker-image"] === "string" && autoUpdate["docker-image"].trim()
+            ? autoUpdate["docker-image"]
+            : DEFAULT_VISUAL_VALUES.autoUpdateDockerImage,
 
-          proxyUrl: typeof parsed["proxy-url"] === "string" ? parsed["proxy-url"] : "",
-          preferIPv4: Boolean(parsed["prefer-ipv4"]),
-          forceModelPrefix: Boolean(parsed["force-model-prefix"]),
-          requestRetry: String(parsed["request-retry"] ?? ""),
-          maxRetryInterval: String(parsed["max-retry-interval"] ?? ""),
-          disableCooling: Boolean(parsed["disable-cooling"]),
-          wsAuth: Boolean(parsed["ws-auth"]),
+        proxyUrl: typeof parsed["proxy-url"] === "string" ? parsed["proxy-url"] : "",
+        preferIPv4: Boolean(parsed["prefer-ipv4"]),
+        forceModelPrefix: Boolean(parsed["force-model-prefix"]),
+        requestRetry: String(parsed["request-retry"] ?? ""),
+        maxRetryInterval: String(parsed["max-retry-interval"] ?? ""),
+        disableCooling: Boolean(parsed["disable-cooling"]),
+        wsAuth: Boolean(parsed["ws-auth"]),
 
-          quotaSwitchProject: Boolean(quotaExceeded?.["switch-project"] ?? true),
-          quotaSwitchPreviewModel: Boolean(quotaExceeded?.["switch-preview-model"] ?? true),
+        quotaSwitchProject: Boolean(quotaExceeded?.["switch-project"] ?? true),
+        quotaSwitchPreviewModel: Boolean(quotaExceeded?.["switch-preview-model"] ?? true),
 
-          routingStrategy: parseRoutingStrategy(routing?.strategy),
-          routingIncludeDefaultGroup: routing?.["include-default-group"] !== false,
-          routingChannelGroups: parseRoutingChannelGroups(routing?.["channel-groups"]),
-          routingPathRoutes: parseRoutingPathRoutes(routing?.["path-routes"]),
+        routingStrategy: parseRoutingStrategy(routing?.strategy),
+        routingIncludeDefaultGroup: routing?.["include-default-group"] !== false,
+        routingChannelGroups: parseRoutingChannelGroups(routing?.["channel-groups"]),
+        routingPathRoutes: parseRoutingPathRoutes(routing?.["path-routes"]),
 
-          payloadDefaultRules: parsePayloadRules(payload?.default),
-          payloadOverrideRules: parsePayloadRules(payload?.override),
-          payloadFilterRules: parsePayloadFilterRules(payload?.filter),
+        payloadDefaultRules: parsePayloadRules(payload?.default),
+        payloadOverrideRules: parsePayloadRules(payload?.override),
+        payloadFilterRules: parsePayloadFilterRules(payload?.filter),
+        payloadReplaceRules: parsePayloadReplaceRules(payload?.replace),
+        claudeUpstreamRequestCompression: Boolean(parsed["claude-upstream-request-compression"]),
 
-          streaming: {
-            keepaliveSeconds: String(streaming?.["keepalive-seconds"] ?? ""),
-            bootstrapRetries: String(streaming?.["bootstrap-retries"] ?? ""),
-            nonstreamKeepaliveInterval: String(parsed["nonstream-keepalive-interval"] ?? ""),
-          },
+        streaming: {
+          keepaliveSeconds: String(streaming?.["keepalive-seconds"] ?? ""),
+          bootstrapRetries: String(streaming?.["bootstrap-retries"] ?? ""),
+          nonstreamKeepaliveInterval: String(parsed["nonstream-keepalive-interval"] ?? ""),
+        },
 
-          kimiHeaderDefaults: {
-            userAgent: String(asRecord(parsed["kimi-header-defaults"])?.["user-agent"] ?? ""),
-            platform: String(asRecord(parsed["kimi-header-defaults"])?.["platform"] ?? ""),
-            version: String(asRecord(parsed["kimi-header-defaults"])?.["version"] ?? ""),
-          },
-        };
+        kimiHeaderDefaults: {
+          userAgent: String(asRecord(parsed["kimi-header-defaults"])?.["user-agent"] ?? ""),
+          platform: String(asRecord(parsed["kimi-header-defaults"])?.["platform"] ?? ""),
+          version: String(asRecord(parsed["kimi-header-defaults"])?.["version"] ?? ""),
+        },
 
-        setVisualValuesState(newValues);
-        setBaselineValues(deepClone(newValues));
-      } catch {
-        setVisualValuesState({ ...DEFAULT_VISUAL_VALUES });
-        setBaselineValues(deepClone(DEFAULT_VISUAL_VALUES));
-      }
-    },
-    [],
-  );
+        codexLiveMediaRelay: parseCodexLiveMediaRelay(parsed.codex),
+      };
+
+      setVisualValuesState(newValues);
+      setBaselineValues(deepClone(newValues));
+    } catch {
+      setVisualValuesState({ ...DEFAULT_VISUAL_VALUES });
+      setBaselineValues(deepClone(DEFAULT_VISUAL_VALUES));
+    }
+  }, []);
 
   const applyVisualChangesToYaml = useCallback(
     (currentYaml: string, live: LiveConfig | null): string => {
@@ -423,7 +497,11 @@ export function useVisualConfig() {
           requestLogStorageValues.cleanupIntervalMinutes,
         );
         setIntFromString(storage, "max-rows", requestLogStorageValues.maxRows);
-        setIntFromString(storage, "max-metadata-size-mb", requestLogStorageValues.maxMetadataSizeMb);
+        setIntFromString(
+          storage,
+          "max-metadata-size-mb",
+          requestLogStorageValues.maxMetadataSizeMb,
+        );
         setIntFromString(storage, "max-total-size-mb", requestLogStorageValues.maxTotalSizeMb);
         if (hasOwn(storage, "vacuum-on-cleanup")) delete storage["vacuum-on-cleanup"];
         parsed["request-log-storage"] = storage;
@@ -449,6 +527,7 @@ export function useVisualConfig() {
         parsed["max-retry-interval"] = databaseInteger(values.maxRetryInterval);
         parsed["disable-cooling"] = values.disableCooling;
         parsed["ws-auth"] = values.wsAuth;
+        parsed["claude-upstream-request-compression"] = values.claudeUpstreamRequestCompression;
 
         parsed["quota-exceeded"] = {
           ...asRecord(parsed["quota-exceeded"]),
@@ -532,6 +611,8 @@ export function useVisualConfig() {
         if (kimiVersion.trim()) kimiHeaderDefaults["version"] = kimiVersion.trim();
         parsed["kimi-header-defaults"] = kimiHeaderDefaults;
 
+        applyCodexLiveMediaRelayToYaml(parsed, values.codexLiveMediaRelay);
+
         // 页面不编辑的 default-raw / override-raw 原样带上；GET /config 里没有规则的类别是 null，不写。
         // 规则全部删掉时同样写 `{}`。
         const payload = { ...asRecord(parsed.payload) };
@@ -552,6 +633,11 @@ export function useVisualConfig() {
           payload.filter = serializePayloadFilterRulesForYaml(values.payloadFilterRules);
         } else {
           delete payload.filter;
+        }
+        if ((values.payloadReplaceRules ?? []).length > 0) {
+          payload.replace = serializePayloadReplaceRulesForYaml(values.payloadReplaceRules);
+        } else {
+          delete payload.replace;
         }
         parsed.payload = payload;
 
@@ -575,6 +661,12 @@ export function useVisualConfig() {
       }
       if (newValues.kimiHeaderDefaults) {
         next.kimiHeaderDefaults = { ...prev.kimiHeaderDefaults, ...newValues.kimiHeaderDefaults };
+      }
+      if (newValues.codexLiveMediaRelay) {
+        next.codexLiveMediaRelay = {
+          ...prev.codexLiveMediaRelay,
+          ...newValues.codexLiveMediaRelay,
+        };
       }
       return next;
     });

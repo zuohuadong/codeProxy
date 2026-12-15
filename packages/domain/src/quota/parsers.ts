@@ -6,7 +6,6 @@ import type {
   ClaudeUsagePayload,
   CodexUsagePayload,
   GeminiCliQuotaPayload,
-  KiroQuotaPayload,
 } from "./types";
 
 const GEMINI_CLI_MODEL_SUFFIX = "_vertex";
@@ -185,41 +184,7 @@ export function parseGeminiCliQuotaPayload(payload: unknown): GeminiCliQuotaPayl
   return null;
 }
 
-export function parseKiroQuotaPayload(payload: unknown): KiroQuotaPayload | null {
-  if (payload === undefined || payload === null) return null;
-  if (typeof payload === "string") {
-    const trimmed = payload.trim();
-    if (!trimmed) return null;
-    try {
-      return JSON.parse(trimmed) as KiroQuotaPayload;
-    } catch {
-      return null;
-    }
-  }
-  if (typeof payload === "object") {
-    return payload as KiroQuotaPayload;
-  }
-  return null;
-}
 
-export function parseKiroErrorPayload(
-  payload: unknown,
-): { reason?: string; message?: string } | null {
-  if (payload === undefined || payload === null) return null;
-  if (typeof payload === "string") {
-    const trimmed = payload.trim();
-    if (!trimmed) return null;
-    try {
-      return JSON.parse(trimmed) as { reason?: string; message?: string };
-    } catch {
-      return null;
-    }
-  }
-  if (typeof payload === "object") {
-    return payload as { reason?: string; message?: string };
-  }
-  return null;
-}
 
 type QuotaLabelTranslate = (key: string, params?: Record<string, unknown>) => string;
 

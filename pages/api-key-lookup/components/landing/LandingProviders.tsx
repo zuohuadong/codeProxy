@@ -22,8 +22,7 @@ const PROVIDERS = [
   { id: "codex", label: "Codex" },
   { id: "cline", label: "Cline" },
   { id: "opencode", label: "OpenCode" },
-  { id: "kiro", label: "Kiro" },
-  { id: "iflow", label: "iFlow" },
+
   { id: "ollama", label: "Ollama" },
   { id: "amp", label: "Amp" },
   { id: "antigravity", label: "Antigravity" },

@@ -43,7 +43,9 @@ export function PayloadRuleDryRun({
   values: Pick<
     VisualConfigValues,
     "payloadDefaultRules" | "payloadOverrideRules" | "payloadFilterRules"
-  >;
+  > & {
+    payloadReplaceRules?: VisualConfigValues["payloadReplaceRules"];
+  };
 }) {
   const { t } = useTranslation();
   // 试运行是 POST，后端要求保存这些规则的权限（system.config.write）。

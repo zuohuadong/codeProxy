@@ -89,7 +89,7 @@ describe("PoolCapacityCard", () => {
   test("a pool of accounts that report no data says so instead of showing 0%", async () => {
     respond([
       pool({
-        provider: "kiro",
+        provider: "codex",
         window_key: "monthly_credits",
         accounts_with_data: 0,
         remaining_percent: 0,
@@ -98,7 +98,7 @@ describe("PoolCapacityCard", () => {
     render(<PoolCapacityCard />);
     const row = await screen.findByTestId("pool-capacity-row");
     expect(
-      within(row).getByText("No quota data yet for the Kiro pool in monthly credits"),
+      within(row).getByText("No quota data yet for the Codex pool in monthly credits"),
     ).toBeInTheDocument();
     expect(within(row).queryByText("--")).toBeNull();
     expect(within(row).queryByText("—")).toBeNull();

@@ -174,7 +174,7 @@ export const resolveQuotaCardSlots = (
 
   const supportsStableCodingSlots = provider === "codex" || provider === "kimi";
   if (!supportsStableCodingSlots) {
-    // Rank data-bearing windows first so placeholder rows (e.g. kiro's
+    // Rank data-bearing windows first so placeholder rows (e.g. trial
     // subscription entry with percent: null) never crowd out real quotas.
     const ranked = [
       ...items.filter((item) => typeof item.percent === "number" || Boolean(item.value)),

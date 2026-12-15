@@ -1,7 +1,13 @@
 import { apiClient } from "../client/client";
 
 /** 请求体改写规则的五类，键名与 config.yaml 的 payload 一致。 */
-export type PayloadRuleSection = "default" | "default-raw" | "override" | "override-raw" | "filter";
+export type PayloadRuleSection =
+  | "default"
+  | "default-raw"
+  | "override"
+  | "override-raw"
+  | "filter"
+  | "replace";
 
 /**
  * POST /payload-rules/dry-run 的请求体。`rules` 里带了的类别替换已保存的规则，没带的（或为
@@ -21,7 +27,7 @@ export interface PayloadRulesDryRunRequest {
 
 export interface PayloadParamOutcome {
   path: string;
-  action: "set" | "removed" | "skipped";
+  action: "set" | "removed" | "replaced" | "skipped";
   /** 跳过的原因：present 请求里已有；already-defaulted 前面的默认规则已写入；absent 请求里没有；invalid-path / invalid-value 写不进去。 */
   reason?: "present" | "already-defaulted" | "absent" | "invalid-path" | "invalid-value";
   /** 写入的 JSON。 */

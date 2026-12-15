@@ -88,7 +88,33 @@ export const authFilesApi = {
     concurrency_limit?: number;
     codex_convergence_mode?: string;
     codex_service_tier?: string;
+    use_siwc?: boolean;
+    disable_image_generation?: boolean;
+    codex_http_to_ws?: boolean;
   }) => apiClient.patch("/auth-files/fields", payload),
+
+  /**
+   * 账号隔离的 1-token 探针验证（POST /auth-files/verify）。
+   */
+  verifyAccount: async (input: {
+    name?: string;
+    authIndex?: string;
+    model?: string;
+  }): Promise<{
+    status: string;
+    verified: boolean;
+    model?: string;
+    latency_ms?: number;
+    status_code?: number;
+    error?: string;
+    message?: string;
+  }> => {
+    const body: Record<string, string> = {};
+    if (input.name?.trim()) body.name = input.name.trim();
+    if (input.authIndex?.trim()) body.auth_index = input.authIndex.trim();
+    if (input.model?.trim()) body.model = input.model.trim();
+    return apiClient.post("/auth-files/verify", body, { timeoutMs: 60000 });
+  },
 
   /**
    * 消耗 Codex 账号的重置额度（POST /auth-files/reset-credit）。

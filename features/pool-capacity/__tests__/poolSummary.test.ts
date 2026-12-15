@@ -57,7 +57,7 @@ describe("buildPoolRows", () => {
       [
         pool({ provider: "claude", window_key: "seven_day", remaining_percent: 72 }),
         pool({
-          provider: "kiro",
+          provider: "codex",
           window_key: "monthly_credits",
           accounts_with_data: 0,
           remaining_percent: 0,
@@ -76,7 +76,7 @@ describe("buildPoolRows", () => {
       "codex:code_week",
       "codex:code_5h",
       "claude:seven_day",
-      "kiro:monthly_credits",
+      "codex:monthly_credits",
     ]);
     expect(rows[3]).toMatchObject({ remainingPercent: null, tone: "unknown", projection: null });
   });

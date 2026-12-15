@@ -55,6 +55,8 @@ describe("readRoutingConfigSupport", () => {
       channelGroupResetAwareDistribution: false,
       routingSimulation: false,
       virtualModels: false,
+      sessionAffinityRebindOn: false,
+      sessionAffinityRelease: false,
     });
   });
 

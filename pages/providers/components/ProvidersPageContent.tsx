@@ -22,6 +22,7 @@ import { Tabs, TabsContent } from "@code-proxy/ui";
 import { useToast } from "@code-proxy/ui";
 import { downloadTextAsFile } from "@code-proxy/domain";
 import { AmpcodePanel } from "./AmpcodePanel";
+import { isSub2ApiProviderTab, SUB2API_PROVIDER_TABS, Sub2ApiChannelPanel, type Sub2ApiProviderTabId } from "./Sub2ApiChannelPanel";
 import { OpenAIProviderModal } from "./OpenAIProviderModal";
 import { OpenAIProvidersTab } from "./OpenAIProvidersTab";
 import { ProviderKeyModal } from "./ProviderKeyModal";
@@ -79,7 +80,7 @@ import { useOptionalAuth } from "@app/providers/AuthProvider";
 
 type ProviderTab = ProviderTabId;
 /** 以密钥卡片列表呈现的渠道（OpenAI 兼容渠道有自己的卡片）。 */
-type KeyListTab = Exclude<ProviderTab, "ampcode" | "openai">;
+type KeyListTab = Exclude<ProviderTab, "ampcode" | "openai" | Sub2ApiProviderTabId>;
 
 const PROVIDER_TAB_STORAGE_KEY = "providers-page:tab";
 const PROVIDER_TAB_VALUES: ProviderTab[] = [
@@ -92,14 +93,14 @@ const PROVIDER_TAB_VALUES: ProviderTab[] = [
   "commandcode",
   "vertex",
   "bedrock",
+  "zhipu",
+  "deepseek",
+  "minimax",
+  "typesafe",
   "openai",
   "ampcode",
 ];
-const PROVIDER_LIST_TAB_VALUES: Exclude<ProviderTab, "ampcode">[] =
-  PROVIDER_TAB_VALUES.filter((item) => item !== "ampcode") as Exclude<
-    ProviderTab,
-    "ampcode"
-  >[];
+const PROVIDER_LIST_TAB_VALUES = PROVIDER_TAB_VALUES.filter((item) => item !== "ampcode" && !isSub2ApiProviderTab(item)) as Exclude<ProviderTab, "ampcode" | Sub2ApiProviderTabId>[];
 
 function readSavedProviderTab(): ProviderTab {
   try {
@@ -143,7 +144,7 @@ const readCachedProviderList = <T,>(slot: string): T[] =>
   getCachedData<T[]>(slot) ?? [];
 
 const activeTabHasCachedList = (tabId: ProviderTab): boolean => {
-  if (tabId === "ampcode") return false;
+  if (tabId === "ampcode" || isSub2ApiProviderTab(tabId)) return false;
   return getCachedData(PROVIDER_LIST_CACHE_SLOTS[tabId]) != null;
 };
 
@@ -410,6 +411,8 @@ export function ProvidersPage() {
   const [ampUpstreamApiKey, setAmpUpstreamApiKey] = useState("");
   const [ampForceMappings, setAmpForceMappings] = useState(false);
   const [ampMappings, setAmpMappings] = useState<AmpMappingEntry[]>([]);
+  const [sub2Counts, setSub2Counts] = useState<Record<Sub2ApiProviderTabId, number | null>>({ zhipu: null, deepseek: null, minimax: null, typesafe: null });
+  const handleSub2Count = useCallback((ch: Sub2ApiProviderTabId, n: number) => setSub2Counts((prev) => (prev[ch] === n ? prev : { ...prev, [ch]: n })), []);
 
   const [confirm, setConfirm] = useState<
     | null
@@ -894,7 +897,7 @@ export function ProvidersPage() {
   );
 
   const getImportKind = useCallback((): ProviderImportKind | null => {
-    if (tab === "ampcode") return null;
+    if (tab === "ampcode" || isSub2ApiProviderTab(tab)) return null;
     return tab;
   }, [tab]);
 
@@ -991,6 +994,10 @@ export function ProvidersPage() {
       commandcode: commandCodeKeys.length,
       vertex: vertexKeys.length,
       bedrock: bedrockKeys.length,
+      zhipu: sub2Counts.zhipu,
+      deepseek: sub2Counts.deepseek,
+      minimax: sub2Counts.minimax,
+      typesafe: sub2Counts.typesafe,
       openai: openaiProviders.length,
       ampcode: ampcodeCount,
     };
@@ -1004,6 +1011,7 @@ export function ProvidersPage() {
     ollamaCloudKeys,
     vertexKeys,
     bedrockKeys,
+    sub2Counts,
     openaiProviders,
     ampcode,
     ampMappings,
@@ -1219,7 +1227,7 @@ export function ProvidersPage() {
         onSelectAll={selectAllCurrentItems}
         onRefresh={() => void refreshAll()}
         onAddCurrent={
-          tab === "ampcode"
+          tab === "ampcode" || isSub2ApiProviderTab(tab)
             ? null
             : tab === "openai"
               ? () => openOpenAIEditor(null)
@@ -1260,6 +1268,10 @@ export function ProvidersPage() {
             },
             { id: "vertex", label: "Vertex", count: tabCounts.vertex },
             { id: "bedrock", label: "Bedrock", count: tabCounts.bedrock },
+            { id: "zhipu", label: "Zhipu GLM", count: tabCounts.zhipu },
+            { id: "deepseek", label: "DeepSeek", count: tabCounts.deepseek },
+            { id: "minimax", label: "MiniMax", count: tabCounts.minimax },
+            { id: "typesafe", label: "TypeSafe", count: tabCounts.typesafe },
             {
               id: "openai",
               label: t("providers.openai_compatible"),
@@ -1347,6 +1359,12 @@ export function ProvidersPage() {
               {...keySharingProps(provider)}
               {...rest}
             />
+          ))}
+
+          {SUB2API_PROVIDER_TABS.map((ch) => (
+            <TabsContent key={ch} value={ch} className="min-h-0 flex flex-1 flex-col">
+              <Sub2ApiChannelPanel channel={ch} canWrite={canWriteProviders} onCountChange={handleSub2Count} />
+            </TabsContent>
           ))}
 
           <TabsContent value="openai" className="min-h-0 flex flex-1 flex-col">

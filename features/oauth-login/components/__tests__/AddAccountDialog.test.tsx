@@ -8,7 +8,6 @@ const mocks = vi.hoisted(() => ({
   startAuth: vi.fn(),
   getAuthStatus: vi.fn(),
   submitCallback: vi.fn(),
-  iflowCookieAuth: vi.fn(),
   importCredential: vi.fn(),
   oauthImportCredential: vi.fn(),
 }));
@@ -22,7 +21,6 @@ vi.mock("@code-proxy/api-client", async (importOriginal) => {
       startAuth: mocks.startAuth,
       getAuthStatus: mocks.getAuthStatus,
       submitCallback: mocks.submitCallback,
-      iflowCookieAuth: mocks.iflowCookieAuth,
       importCredential: mocks.oauthImportCredential,
     },
     vertexApi: { ...mod.vertexApi, importCredential: mocks.importCredential },
@@ -49,7 +47,6 @@ beforeEach(() => {
   mocks.startAuth.mockResolvedValue(codexStart);
   mocks.getAuthStatus.mockResolvedValue({ status: "wait" });
   mocks.submitCallback.mockResolvedValue({ status: "ok" });
-  mocks.iflowCookieAuth.mockResolvedValue({ status: "ok", email: "cookie@example.com" });
   mocks.importCredential.mockResolvedValue({ status: "ok" });
   mocks.oauthImportCredential.mockResolvedValue({ status: "ok", email: "session@example.com" });
   pendingWindow = { opener: {}, closed: false, location: { href: "" }, close: vi.fn() };
@@ -89,12 +86,14 @@ describe("AddAccountDialog", () => {
       "Codex",
       "Claude",
       "Gemini CLI",
+      "Google AI Ultra",
       "Antigravity",
       "Devin",
       "Grok",
-      "iFlow",
-      "Qwen",
+      "GitHub Copilot",
+      "Meta Muse",
       "Kimi",
+      "Kimi.ai (Global)",
       "Vertex AI",
       "Auth files",
     ]);
@@ -307,9 +306,9 @@ describe("AddAccountDialog", () => {
       flow: "device",
       user_code: "ABCD-1234",
     });
-    const { dialog } = renderDialog({ providerHint: "qwen" });
+    const { dialog } = renderDialog({ providerHint: "kimi" });
 
-    await user.click(dialog.getByRole("button", { name: "Start Qwen sign-in" }));
+    await user.click(dialog.getByRole("button", { name: "Start Kimi sign-in" }));
 
     const code = await dialog.findByRole("group", { name: "Sign-in code" });
     expect(code).toHaveTextContent("ABCD-1234");
@@ -320,7 +319,7 @@ describe("AddAccountDialog", () => {
     act(() => {
       window.dispatchEvent(new Event("focus"));
     });
-    expect(await dialog.findByRole("heading", { name: "Qwen account added" })).toBeInTheDocument();
+    expect(await dialog.findByRole("heading", { name: "Kimi account added" })).toBeInTheDocument();
   });
 
   test("an expired login says so and starts over on request", async () => {
@@ -411,26 +410,6 @@ describe("AddAccountDialog", () => {
 
     expect(dialog.queryByRole("heading", { name: "Codex account added" })).not.toBeInTheDocument();
     expect(onAuthorized).not.toHaveBeenCalled();
-  });
-
-  test("iFlow cookie import insists on BXAuth and reports the account", async () => {
-    const user = userEvent.setup();
-    const { dialog } = renderDialog({ providerHint: "iflow" });
-
-    await user.click(dialog.getByRole("radio", { name: "Cookie import" }));
-    // The panels swap with an exit animation first.
-    const field = await dialog.findByRole("textbox", { name: "iFlow cookie" });
-    await user.type(field, "foo=bar");
-    expect(dialog.getByText(/No BXAuth found/)).toBeInTheDocument();
-    expect(dialog.getByRole("button", { name: "Import cookie" })).toBeDisabled();
-
-    await user.clear(field);
-    await user.type(field, "foo=bar; BXAuth=token-1");
-    await user.click(dialog.getByRole("button", { name: "Import cookie" }));
-
-    expect(mocks.iflowCookieAuth).toHaveBeenCalledWith("foo=bar; BXAuth=token-1", { proxyId: "" });
-    expect(await dialog.findByRole("heading", { name: "iFlow account added" })).toBeInTheDocument();
-    expect(dialog.getByText("cookie@example.com")).toBeInTheDocument();
   });
 
   test("Claude SessionKey import extracts the key and reports the account", async () => {

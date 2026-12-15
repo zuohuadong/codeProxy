@@ -9,7 +9,7 @@ export const DEFAULT_LOGIN_TTL_MS = 10 * 60 * 1000;
 /** A reported expiry further out than this is clock skew, not a real deadline. */
 const MAX_PLAUSIBLE_TTL_MS = 30 * 60 * 1000;
 
-const DEVICE_PROVIDERS = new Set<OAuthProvider>(["qwen", "kimi"]);
+const DEVICE_PROVIDERS = new Set<OAuthProvider>(["kimi-ai", "kimi"]);
 const FLOWS = new Set<OAuthLoginFlow>(["redirect", "code", "device"]);
 
 export interface StartedLogin {

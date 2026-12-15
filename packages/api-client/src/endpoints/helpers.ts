@@ -12,6 +12,7 @@ import {
   CLINE_KEY_WIRE_KEYS,
   COMMAND_CODE_KEY_WIRE_KEYS,
   GEMINI_KEY_WIRE_KEYS,
+  META_KEY_WIRE_KEYS,
   OLLAMA_CLOUD_KEY_WIRE_KEYS,
   OPENAI_PROVIDER_WIRE_KEYS,
   OPENCODE_GO_KEY_WIRE_KEYS,
@@ -71,11 +72,19 @@ export const normalizeModels = (
           : undefined;
       const testModel =
         normalizeString(item["test-model"] ?? item.testModel) ?? undefined;
+      const maxContextRaw = item["max-context-length"] ?? item.maxContextLength;
+      const maxContextLength =
+        typeof maxContextRaw === "number" &&
+        Number.isFinite(maxContextRaw) &&
+        maxContextRaw > 0
+          ? Math.floor(maxContextRaw)
+          : undefined;
       return {
         name,
         ...(alias ? { alias } : {}),
         ...(priority !== undefined ? { priority } : {}),
         ...(testModel ? { testModel } : {}),
+        ...(maxContextLength !== undefined ? { maxContextLength } : {}),
       };
     })
     .filter(Boolean) as ProviderModel[];
@@ -124,6 +133,13 @@ export const serializeModels = (models?: ProviderModel[]) =>
           }
           const testModel = normalizeString(model?.testModel);
           if (testModel) payload["test-model"] = testModel;
+          if (
+            typeof model?.maxContextLength === "number" &&
+            Number.isFinite(model.maxContextLength) &&
+            model.maxContextLength > 0
+          ) {
+            payload["max-context-length"] = Math.floor(model.maxContextLength);
+          }
           return payload;
         })
         .filter(Boolean)
@@ -182,6 +198,12 @@ export const serializeProviderKey = (config: ProviderSimpleConfig) => {
     payload["vision-fallback-model"] = visionFallbackModel;
   if (config.skipAnthropicProcessing) {
     payload["skip-anthropic-processing"] = true;
+  }
+  if (typeof config.upstreamRequestCompression === "boolean") {
+    payload["upstream-request-compression"] = config.upstreamRequestCompression;
+  }
+  if (config.streamFunctionCallArguments) {
+    payload["stream-function-call-arguments"] = true;
   }
   writeDisableCooling(payload, config.disableCooling);
   return keepUnmodeled(payload, config, PROVIDER_KEY_WIRE_KEYS);
@@ -326,6 +348,37 @@ export const serializeCommandCodeKey = (
     payload["vision-fallback-model"] = visionFallbackModel;
   writeDisableCooling(payload, config.disableCooling);
   return keepUnmodeled(payload, config, COMMAND_CODE_KEY_WIRE_KEYS, options);
+};
+
+export const serializeMetaKey = (
+  config: ProviderSimpleConfig,
+  options: SerializeProviderKeyOptions = {},
+) => {
+  const payload: Record<string, unknown> = {};
+  const id = normalizeString(config.id);
+  if (id) payload.id = id;
+  if (options.includeApiKey !== false) payload["api-key"] = config.apiKey;
+  if (config.disabled !== undefined) payload.disabled = config.disabled;
+  const name = normalizeString(config.name);
+  if (name) payload.name = name;
+  const prefix = normalizeString(config.prefix);
+  if (prefix) payload.prefix = prefix;
+  const baseUrl = normalizeString(config.baseUrl);
+  if (baseUrl) payload["base-url"] = baseUrl;
+  const proxyUrl = normalizeString(config.proxyUrl);
+  if (proxyUrl) payload["proxy-url"] = proxyUrl;
+  const proxyId = normalizeString(config.proxyId);
+  if (proxyId) payload["proxy-id"] = proxyId;
+  const headers = serializeHeaders(config.headers);
+  if (headers) payload.headers = headers;
+  const models = serializeModels(config.models);
+  if (models) payload.models = models;
+  const excludedModels = modelAccessExcludedModels(config.excludedModels);
+  if (excludedModels !== undefined) {
+    payload["excluded-models"] = excludedModels;
+  }
+  writeDisableCooling(payload, config.disableCooling);
+  return keepUnmodeled(payload, config, META_KEY_WIRE_KEYS, options);
 };
 
 export const serializeGeminiKey = (config: ProviderSimpleConfig) => {

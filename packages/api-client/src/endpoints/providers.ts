@@ -1,3 +1,5 @@
+import { sub2apiProvidersApi } from "./providers-sub2api";
+import { interactionsProvidersApi, xaiProvidersApi } from "./providers-xai";
 import { apiClient } from "../client/client";
 import {
   readDisableCooling,
@@ -29,6 +31,7 @@ import {
   serializeProviderKey,
 } from "./helpers";
 import { withRawRecord } from "./provider-raw";
+import { metaProvidersApi } from "./providers-meta";
 
 const isOauthBackedProviderRow = (item: Record<string, unknown>): boolean => {
   const accountType = normalizeString(
@@ -65,6 +68,7 @@ const normalizeModelAccessExcludedModels = (
 // serializer 要靠它把面板没建模的字段（priority、cloak……）原样写回，见 provider-raw.ts。
 // patch* 的 body 只写建模字段（keepUnmodeled: false）：PATCH 由后端保留没写的键。
 export const providersApi = {
+  ...sub2apiProvidersApi,
   async getGeminiKeys(): Promise<ProviderSimpleConfig[]> {
     const data = await apiClient.get("/gemini-api-key");
     rememberChannelCoolingSupport(data);
@@ -476,6 +480,10 @@ export const providersApi = {
       params: { "api-key": apiKey },
     }),
 
+  ...metaProvidersApi,
+  ...xaiProvidersApi,
+  ...interactionsProvidersApi,
+
   // No auth-cookie: OpenCode Go reports rolling windows from the same API key
   // that serves inference, so usage never needs a browser session.
   queryOpenCodeGoUsage: (payload: {
@@ -553,6 +561,12 @@ export const providersApi = {
         const skipAnthropicProcessing =
           item["skip-anthropic-processing"] === true ||
           item.skipAnthropicProcessing === true;
+        const upstreamCompressionRaw =
+          item["upstream-request-compression"] ?? item.upstreamRequestCompression;
+        const upstreamRequestCompression =
+          typeof upstreamCompressionRaw === "boolean"
+            ? upstreamCompressionRaw
+            : undefined;
         return withRawRecord(item, {
           ...(id ? { id } : {}),
           apiKey,
@@ -565,6 +579,9 @@ export const providersApi = {
           ...(models ? { models } : {}),
           ...(excludedModels ? { excludedModels } : {}),
           ...(skipAnthropicProcessing ? { skipAnthropicProcessing } : {}),
+          ...(upstreamRequestCompression !== undefined
+            ? { upstreamRequestCompression }
+            : {}),
           ...readDisableCooling(item),
         });
       })
@@ -681,6 +698,9 @@ export const providersApi = {
           normalizeString(item["proxy-id"] ?? item.proxyId) ?? undefined;
         const headers = normalizeHeaders(item.headers);
         const models = normalizeModels(item.models);
+        const streamFunctionCallArguments =
+          item["stream-function-call-arguments"] === true ||
+          item.streamFunctionCallArguments === true;
         return withRawRecord(item, {
           ...(id ? { id } : {}),
           apiKey,
@@ -691,6 +711,9 @@ export const providersApi = {
           ...(proxyId ? { proxyId } : {}),
           ...(headers ? { headers } : {}),
           ...(models ? { models } : {}),
+          ...(streamFunctionCallArguments
+            ? { streamFunctionCallArguments: true }
+            : {}),
           ...readDisableCooling(item),
         });
       })

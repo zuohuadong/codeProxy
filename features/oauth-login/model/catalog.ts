@@ -5,11 +5,13 @@ export type AccountProviderId =
   | "codex"
   | "anthropic"
   | "gemini-cli"
+  | "google-ultra"
   | "antigravity"
   | "xai"
-  | "iflow"
-  | "qwen"
   | "kimi"
+  | "kimi-ai"
+  | "copilot"
+  | "meta"
   | "vertex"
   | "auth-file";
 
@@ -82,6 +84,15 @@ export const ACCOUNT_PROVIDERS: readonly AccountProvider[] = [
     projectId: true,
   },
   {
+    id: "google-ultra",
+    group: "browser",
+    icon: "gemini",
+    copyKey: "google_ultra",
+    methods: ["oauth"],
+    oauth: "google-ultra",
+    callbackHint: "http://localhost:8787/oauth2callback",
+  },
+  {
     id: "antigravity",
     group: "browser",
     icon: "antigravity",
@@ -112,16 +123,23 @@ export const ACCOUNT_PROVIDERS: readonly AccountProvider[] = [
     endpointMode: true,
   },
   {
-    id: "iflow",
-    group: "browser",
-    icon: "iflow",
-    copyKey: "iflow",
-    methods: ["oauth", "cookie"],
-    oauth: "iflow",
-    callbackHint: "http://localhost:11451/oauth2callback",
+    id: "copilot",
+    group: "device",
+    icon: "",
+    copyKey: "copilot",
+    methods: ["oauth"],
+    oauth: "copilot",
   },
-  { id: "qwen", group: "device", icon: "qwen", copyKey: "qwen", methods: ["oauth"], oauth: "qwen" },
+  {
+    id: "meta",
+    group: "device",
+    icon: "",
+    copyKey: "meta",
+    methods: ["oauth"],
+    oauth: "meta",
+  },
   { id: "kimi", group: "device", icon: "kimi", copyKey: "kimi", methods: ["oauth"], oauth: "kimi" },
+  { id: "kimi-ai", group: "device", icon: "kimi", copyKey: "kimi_ai", methods: ["oauth"], oauth: "kimi-ai" },
   {
     id: "vertex",
     group: "import",
@@ -154,9 +172,13 @@ const PROVIDER_ALIASES: Record<string, AccountProviderId> = {
   cognition: "devin",
   xai: "xai",
   grok: "xai",
-  iflow: "iflow",
-  qwen: "qwen",
   kimi: "kimi",
+  "kimi-ai": "kimi-ai",
+  copilot: "copilot",
+  "github-copilot": "copilot",
+  meta: "meta",
+  muse: "meta",
+  "google-ultra": "google-ultra",
   vertex: "vertex",
 };
 

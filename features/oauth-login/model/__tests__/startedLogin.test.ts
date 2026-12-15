@@ -43,7 +43,7 @@ describe("normalizeStartedLogin", () => {
 
   test("infers the device flow for Qwen and Kimi and reads the code from the URL", () => {
     const login = normalizeStartedLogin(
-      "qwen",
+      "kimi",
       { url: "https://chat.qwen.ai/authorize?user_code=ABCD-EFGH&client=qwen-code", state: "s1" },
       NOW,
     );
@@ -87,13 +87,6 @@ describe("normalizeStartedLogin", () => {
 });
 
 describe("readRedirectUri", () => {
-  test("knows iFlow's redirect parameter", () => {
-    expect(
-      readRedirectUri(
-        "https://iflow.cn/oauth?redirect=http%3A%2F%2Flocalhost%3A11451%2Foauth2callback",
-      ),
-    ).toBe("http://localhost:11451/oauth2callback");
-  });
 
   test("returns undefined for something that is not a URL", () => {
     expect(readRedirectUri("not a url")).toBeUndefined();

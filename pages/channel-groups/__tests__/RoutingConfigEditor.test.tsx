@@ -92,6 +92,8 @@ function Harness({
       channelGroupResetAwareDistribution: resetAwareSupported === true,
       routingSimulation: false,
       virtualModels: false,
+      sessionAffinityRebindOn: false,
+      sessionAffinityRelease: false,
     }),
     [followUpstreamSupported, modelExclusionsSupported, resetAwareSupported, streamGuardsSupported],
   );

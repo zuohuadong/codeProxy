@@ -270,3 +270,23 @@ export {
   IDENTITY_TENANTS_UPDATED_EVENT,
 } from "./endpoints/identity";
 export type * from "./endpoints/identity";
+
+export { interactionsProvidersApi, xaiProvidersApi } from "./endpoints/providers-xai";
+export { INTERACTIONS_KEY_WIRE_KEYS, XAI_KEY_WIRE_KEYS } from "./endpoints/provider-fields";
+export {
+  deepseekProvidersApi,
+  minimaxProvidersApi,
+  normalizeSub2ApiProtocol,
+  serializeSub2ApiMultiProtocolKey,
+  serializeTypeSafeKey,
+  sub2apiProvidersApi,
+  typesafeProvidersApi,
+  zhipuProvidersApi,
+} from "./endpoints/providers-sub2api";
+export {
+  DEEPSEEK_KEY_WIRE_KEYS,
+  MINIMAX_KEY_WIRE_KEYS,
+  SUB2API_MULTI_PROTOCOL_WIRE_KEYS,
+  TYPESAFE_KEY_WIRE_KEYS,
+  ZHIPU_KEY_WIRE_KEYS,
+} from "./endpoints/provider-fields";

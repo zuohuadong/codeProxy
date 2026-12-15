@@ -8,10 +8,19 @@ import {
   RotateCcw,
   Search,
 } from "@code-proxy/ui/icons";
-import { parse as parseYaml } from "yaml";
-import { configApi, configFileApi, readConfigCapabilities } from "@code-proxy/api-client";
+import {
+  ApiError,
+  configApi,
+  configFileApi,
+  readConfigCapabilities,
+} from "@code-proxy/api-client";
 import { FloatingSaveBar } from "./FloatingSaveBar";
 import { CodexOAuthAdmissionPanel } from "./CodexOAuthAdmissionPanel";
+import {
+  asRecord,
+  collectSaveWarningKeys,
+  readConfigRiskSnapshot,
+} from "./configRiskSnapshot";
 import { LoopGuardPanel } from "./loop-guard/LoopGuardPanel";
 import { useLoopGuardTenant } from "./loop-guard/useLoopGuardTenant";
 import { ObservabilityMetricsPanel } from "./observability/ObservabilityMetricsPanel";
@@ -19,11 +28,7 @@ import { useObservabilityMetrics } from "./observability/useObservabilityMetrics
 import { VisualConfigEditor } from "./visual/VisualConfigEditor";
 import { collectInvalidFields, collectModified } from "./visual/configSchema";
 import { configFieldDomId } from "./visual/ConfigFieldRow";
-import {
-  effectiveConfigDocument,
-  useVisualConfig,
-  type LiveConfig,
-} from "@features/visual-config-editor";
+import { useVisualConfig, type LiveConfig } from "@features/visual-config-editor";
 import { Button, Callout, Card, SkeletonSection } from "@code-proxy/ui";
 import { ConfirmModal } from "@code-proxy/ui";
 import { EmptyState } from "@code-proxy/ui";
@@ -38,27 +43,6 @@ type ConfigTab = "visual" | "source";
 
 const TAB_STORAGE_KEY = "config-panel:tab";
 
-type ConfigRiskSnapshot = {
-  commercialMode: boolean;
-  debug: boolean;
-  loggingToFile: boolean;
-  requestLog: boolean;
-  storeContent: boolean;
-  websocketAuth: boolean;
-  allowRemote: boolean;
-  autoUpdateChannel: string;
-  autoUpdateDockerImage: string;
-  contentRetentionDays: number;
-  bodyStorageMaxTotalSizeMb: number;
-  logsMaxTotalSizeMb: number;
-  listener: string;
-};
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  return value as Record<string, unknown>;
-}
-
 /**
  * 读服务端正在用的配置：存在数据库里的设置（代理、重试、日志……）只有这里有当前值。
  * 读不到不算加载失败——页面照常打开，只是这些设置锁住不让改，免得拿默认值把数据库里的值盖掉。
@@ -70,82 +54,6 @@ async function fetchLiveConfig(): Promise<{ live: LiveConfig | null; error: stri
   } catch (err: unknown) {
     return { live: null, error: err instanceof Error ? err.message : String(err) };
   }
-}
-
-/** `live` 补上存在数据库里、config.yaml 里没有的设置，否则调试、请求体存储这些开关永远读成关。 */
-function readConfigRiskSnapshot(yamlContent: string, live: LiveConfig | null): ConfigRiskSnapshot {
-  try {
-    const parsed = effectiveConfigDocument(asRecord(parseYaml(yamlContent)) ?? {}, live);
-    const requestLogStorage = asRecord(parsed["request-log-storage"]);
-    const remoteManagement = asRecord(parsed["remote-management"]);
-    const autoUpdate = asRecord(parsed["auto-update"]);
-    const tls = asRecord(parsed.tls);
-    return {
-      commercialMode: Boolean(parsed["commercial-mode"]),
-      debug: Boolean(parsed.debug),
-      loggingToFile: Boolean(parsed["logging-to-file"]),
-      requestLog: Boolean(parsed["request-log"]),
-      storeContent: Boolean(requestLogStorage?.["store-content"]),
-      websocketAuth: Boolean(parsed["ws-auth"]),
-      allowRemote: Boolean(remoteManagement?.["allow-remote"]),
-      autoUpdateChannel: String(autoUpdate?.channel ?? "main"),
-      autoUpdateDockerImage: String(autoUpdate?.["docker-image"] ?? "ghcr.io/kittors/clirelay"),
-      contentRetentionDays: Number(requestLogStorage?.["content-retention-days"] ?? 30),
-      bodyStorageMaxTotalSizeMb: Number(requestLogStorage?.["max-total-size-mb"] ?? 1024),
-      logsMaxTotalSizeMb: Number(parsed["logs-max-total-size-mb"] ?? 0),
-      listener: JSON.stringify({
-        host: parsed.host ?? "",
-        port: parsed.port ?? "",
-        tls: tls ?? {},
-      }),
-    };
-  } catch {
-    return {
-      commercialMode: false,
-      debug: false,
-      loggingToFile: false,
-      requestLog: false,
-      storeContent: false,
-      websocketAuth: false,
-      allowRemote: false,
-      autoUpdateChannel: "main",
-      autoUpdateDockerImage: "ghcr.io/kittors/clirelay",
-      contentRetentionDays: 30,
-      bodyStorageMaxTotalSizeMb: 1024,
-      logsMaxTotalSizeMb: 0,
-      listener: "",
-    };
-  }
-}
-
-function collectSaveWarningKeys(previous: ConfigRiskSnapshot, next: ConfigRiskSnapshot): string[] {
-  const warnings: string[] = [];
-  if (!previous.requestLog && next.requestLog) warnings.push("request_log");
-  if (!previous.storeContent && next.storeContent) warnings.push("body_storage_enable");
-  if (previous.storeContent && !next.storeContent) warnings.push("body_storage_disable");
-  if (!previous.debug && next.debug) warnings.push("debug");
-  if (!previous.loggingToFile && next.loggingToFile) warnings.push("file_logging");
-  if (previous.websocketAuth && !next.websocketAuth) warnings.push("ws_auth_disable");
-  if (!previous.allowRemote && next.allowRemote) warnings.push("remote_management");
-  if (previous.commercialMode !== next.commercialMode) warnings.push("commercial_mode");
-  if (previous.autoUpdateChannel !== "dev" && next.autoUpdateChannel === "dev") {
-    warnings.push("dev_updates");
-  }
-  if (
-    previous.autoUpdateDockerImage !== next.autoUpdateDockerImage &&
-    next.autoUpdateDockerImage !== "ghcr.io/kittors/clirelay"
-  ) {
-    warnings.push("custom_image");
-  }
-  if (next.storeContent && next.contentRetentionDays <= 0) warnings.push("unlimited_retention");
-  if (next.storeContent && next.bodyStorageMaxTotalSizeMb <= 0) {
-    warnings.push("unbounded_body_size");
-  }
-  if (next.loggingToFile && next.logsMaxTotalSizeMb <= 0) {
-    warnings.push("unbounded_file_logs");
-  }
-  if (previous.listener !== next.listener) warnings.push("listener");
-  return warnings;
 }
 
 function useStickyTab(): [ConfigTab, (next: ConfigTab) => void] {
@@ -196,10 +104,12 @@ export function ConfigPage() {
   // 最近一次从服务端读到的 config.yaml 与运行中的配置：保存时判断「这次改了什么」以它们为准，
   // 编辑中的文本里可能已经带着还没保存的改动。
   const [serverYaml, setServerYaml] = useState("");
+  const serverEtagRef = useRef<string | null>(null);
   const [live, setLive] = useState<LiveConfig | null>(null);
   const [liveError, setLiveError] = useState("");
 
   const [confirmReloadOpen, setConfirmReloadOpen] = useState(false);
+  const [etagConflictOpen, setEtagConflictOpen] = useState(false);
   const [confirmSaveOpen, setConfirmSaveOpen] = useState(false);
   const [pendingSaveYaml, setPendingSaveYaml] = useState("");
   const [pendingSaveWarnings, setPendingSaveWarnings] = useState<string[]>([]);
@@ -218,10 +128,17 @@ export function ConfigPage() {
     setLoading(true);
     setError("");
     try {
-      const [text, fetched] = await Promise.all([
-        configFileApi.fetchConfigYaml(),
-        fetchLiveConfig(),
-      ]);
+      const fetchWithMeta =
+        typeof configFileApi.fetchConfigYamlWithMeta === "function"
+          ? configFileApi.fetchConfigYamlWithMeta()
+          : configFileApi.fetchConfigYaml().then((content) => ({
+              content,
+              etag: null,
+              serverId: null,
+            }));
+      const [yamlSnap, fetched] = await Promise.all([fetchWithMeta, fetchLiveConfig()]);
+      const text = yamlSnap.content;
+      serverEtagRef.current = yamlSnap.etag;
       setYamlText(text);
       setServerYaml(text);
       setLive(fetched.live);
@@ -263,7 +180,9 @@ export function ConfigPage() {
       const disablingBodyStorage = previous.storeContent && !next.storeContent;
 
       try {
-        await configFileApi.saveConfigYaml(nextYaml);
+        await (serverEtagRef.current
+          ? configFileApi.saveConfigYaml(nextYaml, { ifMatch: serverEtagRef.current })
+          : configFileApi.saveConfigYaml(nextYaml));
         if (disablingBodyStorage) {
           try {
             const cleanup = await configApi.updateRequestLogBodyStorage(false, true);
@@ -285,10 +204,17 @@ export function ConfigPage() {
           }
         }
 
-        const [latest, fetched] = await Promise.all([
-          configFileApi.fetchConfigYaml(),
-          fetchLiveConfig(),
-        ]);
+        const fetchLatest =
+          typeof configFileApi.fetchConfigYamlWithMeta === "function"
+            ? configFileApi.fetchConfigYamlWithMeta()
+            : configFileApi.fetchConfigYaml().then((content) => ({
+                content,
+                etag: null,
+                serverId: null,
+              }));
+        const [latestSnap, fetched] = await Promise.all([fetchLatest, fetchLiveConfig()]);
+        const latest = latestSnap.content;
+        serverEtagRef.current = latestSnap.etag;
         setYamlText(latest);
         setServerYaml(latest);
         setLive(fetched.live);
@@ -300,6 +226,11 @@ export function ConfigPage() {
           notify({ type: "info", message: t("config_page.toast_commercial_changed") });
         }
       } catch (err: unknown) {
+        if (err instanceof ApiError && (err.status === 412 || err.status === 409)) {
+          setEtagConflictOpen(true);
+          notify({ type: "error", message: t("config_page.toast_etag_conflict") });
+          return;
+        }
         notify({
           type: "error",
           message: err instanceof Error ? err.message : t("config_page.toast_save_failed"),
@@ -762,6 +693,20 @@ export function ConfigPage() {
         }}
       />
 
+      <ConfirmModal
+        open={etagConflictOpen}
+        title={t("config_page.etag_conflict_title")}
+        description={t("config_page.etag_conflict_desc")}
+        icon={<AlertTriangle />}
+        confirmText={t("config_page.etag_conflict_reload")}
+        cancelText={t("ui.cancel_default")}
+        variant="warning"
+        onClose={() => setEtagConflictOpen(false)}
+        onConfirm={() => {
+          setEtagConflictOpen(false);
+          void loadYaml();
+        }}
+      />
       <ConfirmModal
         open={confirmReloadOpen}
         title={t("config_page.discard_title")}

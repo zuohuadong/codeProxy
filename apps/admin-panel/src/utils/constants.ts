@@ -57,7 +57,6 @@ export const OAUTH_CARD_IDS = [
   "antigravity-oauth-card",
   "gemini-cli-oauth-card",
   "kimi-oauth-card",
-  "qwen-oauth-card",
 ];
 export const OAUTH_PROVIDERS = {
   CODEX: "codex",

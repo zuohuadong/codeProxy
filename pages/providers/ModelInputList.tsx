@@ -9,6 +9,7 @@ export type ModelEntryDraft = {
   alias: string;
   priorityText: string;
   testModel: string;
+  maxContextLengthText?: string;
 };
 
 const uid = () => `model-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -19,6 +20,7 @@ export const createEmptyModelEntry = (): ModelEntryDraft => ({
   alias: "",
   priorityText: "",
   testModel: "",
+  maxContextLengthText: "",
 });
 
 export function ModelInputList({
@@ -30,6 +32,7 @@ export function ModelInputList({
   disabled = false,
   showPriority = true,
   showTestModel = false,
+  showMaxContextLength = false,
 }: {
   title: string;
   entries: ModelEntryDraft[];
@@ -39,6 +42,7 @@ export function ModelInputList({
   disabled?: boolean;
   showPriority?: boolean;
   showTestModel?: boolean;
+  showMaxContextLength?: boolean;
 }) {
   const { t } = useTranslation();
   const resolvedNamePlaceholder = namePlaceholder ?? t("common.model_name_placeholder");
@@ -66,7 +70,7 @@ export function ModelInputList({
           {entries.map((entry, idx) => (
             <div key={entry.id} className="flex items-start gap-2">
               <div className="min-w-0 flex-1 grid gap-2 md:grid-cols-12">
-                <div className={showPriority || showTestModel ? "md:col-span-4" : "md:col-span-6"}>
+                <div className={showPriority || showTestModel || showMaxContextLength ? "md:col-span-4" : "md:col-span-6"}>
                   <TextInput
                     value={entry.name}
                     placeholder={resolvedNamePlaceholder}
@@ -77,7 +81,7 @@ export function ModelInputList({
                     }}
                   />
                 </div>
-                <div className={showPriority || showTestModel ? "md:col-span-4" : "md:col-span-6"}>
+                <div className={showPriority || showTestModel || showMaxContextLength ? "md:col-span-4" : "md:col-span-6"}>
                   <TextInput
                     value={entry.alias}
                     placeholder={resolvedAliasPlaceholder}
@@ -114,6 +118,24 @@ export function ModelInputList({
                         const value = e.currentTarget.value;
                         onChange(
                           entries.map((it, i) => (i === idx ? { ...it, testModel: value } : it)),
+                        );
+                      }}
+                    />
+                  </div>
+                ) : null}
+                {showMaxContextLength ? (
+                  <div className={showPriority ? "md:col-span-2" : "md:col-span-4"}>
+                    <TextInput
+                      value={entry.maxContextLengthText ?? ""}
+                      placeholder={t("providers.vertex_max_context_placeholder")}
+                      disabled={disabled}
+                      inputMode="numeric"
+                      onChange={(e) => {
+                        const value = e.currentTarget.value;
+                        onChange(
+                          entries.map((it, i) =>
+                            i === idx ? { ...it, maxContextLengthText: value } : it,
+                          ),
                         );
                       }}
                     />

@@ -292,6 +292,12 @@ export function useProviderKeyEditor({
       ...(editKeyType === "claude" && keyDraft.skipAnthropicProcessing
         ? { skipAnthropicProcessing: true }
         : {}),
+      ...(editKeyType === "claude" && keyDraft.upstreamRequestCompression !== "follow"
+        ? { upstreamRequestCompression: keyDraft.upstreamRequestCompression === "on" }
+        : {}),
+      ...(editKeyType === "vertex" && keyDraft.streamFunctionCallArguments
+        ? { streamFunctionCallArguments: true }
+        : {}),
       ...coolingOverrideField(keyDraft.coolingMode),
       ...(editKeyType === "bedrock"
         ? {

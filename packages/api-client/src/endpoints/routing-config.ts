@@ -9,10 +9,14 @@ export type RoutingStrategy = "round-robin" | "fill-first" | "session-sticky";
  */
 export type RoutingDistribution = "weighted" | "least-load" | "fill-first" | "reset-aware";
 
+export type RoutingRebindPolicy = "any" | "quota" | "never";
+
 export interface RoutingConfigSticky {
   enabled?: boolean;
   "max-requests"?: number;
   "release-at-load"?: number;
+  "rebind-on"?: RoutingRebindPolicy;
+  "rebind-on-models"?: string[];
 }
 
 export interface RoutingConfigScheduling {
@@ -74,6 +78,10 @@ export interface RoutingConfigCapabilities {
   "routing-simulation"?: boolean;
   /** The backend serves virtual models (GET/PUT /routing-config/virtual-models). */
   "virtual-models"?: boolean;
+  /** The backend stores and enforces `session-affinity-rebind-on` & sticky `rebind-on`. */
+  "session-affinity-rebind-on"?: boolean;
+  /** The backend serves `DELETE /routing/session-affinity` for online sticky session release. */
+  "session-affinity-release"?: boolean;
 }
 
 /** Capabilities normalized for the panel; anything not advertised reads as unsupported. */
@@ -92,6 +100,10 @@ export interface RoutingConfigSupport {
   routingSimulation: boolean;
   /** The backend serves virtual models. */
   virtualModels: boolean;
+  /** The backend supports session-affinity failure rebind policies. */
+  sessionAffinityRebindOn: boolean;
+  /** The backend supports online session-affinity release without restart. */
+  sessionAffinityRelease: boolean;
 }
 
 /** What a backend that advertises nothing supports. */
@@ -103,6 +115,8 @@ export const NO_ROUTING_CONFIG_SUPPORT: RoutingConfigSupport = {
   channelGroupResetAwareDistribution: false,
   routingSimulation: false,
   virtualModels: false,
+  sessionAffinityRebindOn: false,
+  sessionAffinityRelease: false,
 };
 
 export interface RoutingConfigPathRouteItem {
@@ -148,6 +162,8 @@ export interface RoutingVirtualModelsSnapshot {
 
 export interface RoutingConfigItem {
   strategy?: RoutingStrategy;
+  "session-affinity-rebind-on"?: RoutingRebindPolicy;
+  "session-affinity-rebind-on-models"?: string[];
   "include-default-group"?: boolean;
   "channel-groups"?: RoutingConfigGroupItem[];
   "path-routes"?: RoutingConfigPathRouteItem[];
@@ -182,6 +198,8 @@ export function readRoutingConfigSupport(payload: unknown): RoutingConfigSupport
       capabilities?.["channel-group-distribution-reset-aware"] === true,
     routingSimulation: capabilities?.["routing-simulation"] === true,
     virtualModels: capabilities?.["virtual-models"] === true,
+    sessionAffinityRebindOn: capabilities?.["session-affinity-rebind-on"] === true,
+    sessionAffinityRelease: capabilities?.["session-affinity-release"] === true,
   };
 }
 
@@ -193,6 +211,24 @@ export const routingConfigApi = {
     return apiClient.get<RoutingConfigItem>("/routing-config");
   },
   update: (payload: RoutingConfigItem) => apiClient.put("/routing-config", payload),
+  releaseSessionAffinity: (input: {
+    sessionId?: string;
+    authIndex?: string;
+    name?: string;
+    all?: boolean;
+  }) =>
+    apiClient.delete<{ status?: string; scope?: string; released?: number }>(
+      "/routing/session-affinity",
+      undefined,
+      {
+        params: {
+          ...(input.sessionId?.trim() ? { session_id: input.sessionId.trim() } : {}),
+          ...(input.authIndex?.trim() ? { auth_index: input.authIndex.trim() } : {}),
+          ...(input.name?.trim() ? { name: input.name.trim() } : {}),
+          ...(input.all ? { all: true } : {}),
+        },
+      },
+    ),
 };
 
 const readMember = (value: unknown): RoutingVirtualModelMember | null => {

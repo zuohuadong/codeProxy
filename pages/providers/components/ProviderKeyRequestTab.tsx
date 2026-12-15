@@ -1,7 +1,7 @@
 import { type Dispatch, type SetStateAction, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { diagnoseUrl } from "@code-proxy/domain";
-import { TextInput } from "@code-proxy/ui";
+import { Select, TextInput } from "@code-proxy/ui";
 import { SearchableSelect } from "@code-proxy/ui";
 import { ToggleSwitch } from "@code-proxy/ui";
 import type { ProxyPoolEntry } from "@code-proxy/api-client/endpoints/proxies";
@@ -339,21 +339,70 @@ export function ProviderKeyRequestTab({
 
       {editKeyType === "claude" ? (
         <FieldGroup>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-sn-label">
+                  {t("providers.anthropic_processing_label")}
+                </p>
+                <p className="mt-1 text-xs text-sn-label3">
+                  {t("providers.anthropic_processing_hint")}
+                </p>
+              </div>
+              <ToggleSwitch
+                checked={!keyDraft.skipAnthropicProcessing}
+                onCheckedChange={(checked: boolean) =>
+                  setKeyDraft((prev) => ({
+                    ...prev,
+                    skipAnthropicProcessing: !checked,
+                  }))
+                }
+              />
+            </div>
+            <div className="space-y-1.5">
+              <p className="text-sm font-semibold text-sn-label">
+                {t("providers.claude_gzip_label")}
+              </p>
+              <p className="text-xs text-sn-label3">{t("providers.claude_gzip_hint")}</p>
+              <Select
+                value={keyDraft.upstreamRequestCompression}
+                onChange={(value) =>
+                  setKeyDraft((prev) => ({
+                    ...prev,
+                    upstreamRequestCompression:
+                      value === "on" || value === "off" ? value : "follow",
+                  }))
+                }
+                options={[
+                  { value: "follow", label: t("providers.claude_gzip_follow") },
+                  { value: "on", label: t("providers.claude_gzip_on") },
+                  { value: "off", label: t("providers.claude_gzip_off") },
+                ]}
+                aria-label={t("providers.claude_gzip_label")}
+                className="w-full md:w-64"
+              />
+            </div>
+          </div>
+        </FieldGroup>
+      ) : null}
+
+      {editKeyType === "vertex" ? (
+        <FieldGroup>
           <div className="flex items-center justify-between gap-3">
             <div className="flex-1">
               <p className="text-sm font-semibold text-sn-label">
-                {t("providers.anthropic_processing_label")}
+                {t("providers.vertex_stream_func_args_label")}
               </p>
               <p className="mt-1 text-xs text-sn-label3">
-                {t("providers.anthropic_processing_hint")}
+                {t("providers.vertex_stream_func_args_hint")}
               </p>
             </div>
             <ToggleSwitch
-              checked={!keyDraft.skipAnthropicProcessing}
+              checked={keyDraft.streamFunctionCallArguments}
               onCheckedChange={(checked: boolean) =>
                 setKeyDraft((prev) => ({
                   ...prev,
-                  skipAnthropicProcessing: !checked,
+                  streamFunctionCallArguments: checked,
                 }))
               }
             />

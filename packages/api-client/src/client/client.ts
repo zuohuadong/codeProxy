@@ -653,6 +653,50 @@ export class ApiClient {
       cleanup();
     }
   }
+
+  async getTextWithMeta(
+    path: string,
+    options?: RequestOptions,
+  ): Promise<{ text: string; etag: string | null; serverId: string | null }> {
+    const { controller, cleanup, didTimeout } = this.createAbortController(options);
+    try {
+      const url = this.buildUrl(path, options?.params);
+      const { response, generation } = await sendWithAuth({
+        gate: this.gate,
+        refresher: this.refresher,
+        url,
+        init: {},
+        buildHeaders: () => this.buildHeaders(undefined, options),
+        auth: options?.auth ?? "required",
+        signal: controller.signal,
+      });
+      this.applyVersionHeaders(response);
+      if (!response.ok) {
+        const error = await this.buildApiError(response);
+        if ((options?.auth ?? "required") !== "anonymous") this.suspendIfFatal(error, generation);
+        throw error;
+      }
+      return {
+        text: await response.text(),
+        etag: this.readHeader(response.headers, ["etag", "ETag"]),
+        serverId: this.readHeader(response.headers, ["x-cpa-server-id", "X-CPA-SERVER-ID"]),
+      };
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+      if (isAbortError(error)) {
+        throw new ApiError({
+          message: didTimeout()
+            ? `Request timed out after ${options?.timeoutMs ?? REQUEST_TIMEOUT_MS}ms`
+            : "Request was cancelled",
+          isTimeout: didTimeout(),
+          url: path,
+        });
+      }
+      throw error;
+    } finally {
+      cleanup();
+    }
+  }
 }
 
 export const apiClient = new ApiClient();

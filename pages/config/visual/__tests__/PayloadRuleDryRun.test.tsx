@@ -135,6 +135,7 @@ describe("PayloadRuleDryRun", () => {
           { models: [{ name: "fast", protocol: "codex" }], params: { service_tier: "priority" } },
         ],
         filter: [{ models: [{ name: "*" }], params: ["stream_options"] }],
+        replace: [],
       },
     });
 
