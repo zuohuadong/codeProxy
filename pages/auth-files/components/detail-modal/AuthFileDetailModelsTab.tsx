@@ -49,7 +49,7 @@ export function AuthFileDetailModelsTab({
   const [query, setQuery] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
-  const modelToggles = useModelConfigToggles(detailFile.name);
+  const modelToggles = useModelConfigToggles(detailFile);
 
   useEffect(() => {
     setQuery("");
@@ -137,7 +137,7 @@ export function AuthFileDetailModelsTab({
         </Button>
       </div>
 
-      {modelToggles.loaded && modelToggles.enabledById.size > 0 ? (
+      {visibleModelsList.length > 0 ? (
         <p className="text-xs text-sn-label3" data-testid="auth-file-models-toggle-hint">
           {t("auth_files.detail_models_toggle_hint")}
         </p>
@@ -277,14 +277,15 @@ export function AuthFileDetailModelsTab({
                         </span>
                       </button>
 
-                      {modelToggles.enabledById.has(model.id.toLowerCase()) ? (
-                        <ToggleSwitch
-                          checked={modelToggles.enabledById.get(model.id.toLowerCase()) !== false}
-                          disabled={modelToggles.pendingId !== null}
-                          onCheckedChange={() => modelToggles.toggle(model.id)}
-                          ariaLabel={t("auth_files.detail_models_toggle_aria", { model: model.id })}
-                        />
-                      ) : null}
+                      <ToggleSwitch
+                        checked={modelToggles.isEnabled(model.id)}
+                        disabled={
+                          modelToggles.pendingId !== null ||
+                          modelToggles.isLibraryDisabled(model.id)
+                        }
+                        onCheckedChange={() => modelToggles.toggle(model.id)}
+                        ariaLabel={t("auth_files.detail_models_toggle_aria", { model: model.id })}
+                      />
                     </div>
                   );
                 })}

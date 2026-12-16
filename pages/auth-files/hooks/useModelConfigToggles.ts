@@ -1,16 +1,32 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { modelsApi, type ModelConfigRow } from "@code-proxy/api-client";
+import { authFilesApi, modelsApi, type AuthFileItem } from "@code-proxy/api-client";
+import { matchesModelPattern } from "@code-proxy/domain";
 
 const keyOf = (id: string) => id.trim().toLowerCase();
 
+const normalizePatterns = (patterns: string[] | undefined): string[] => {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const pattern of patterns ?? []) {
+    const trimmed = pattern.trim().toLowerCase();
+    if (!trimmed || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    out.push(trimmed);
+  }
+  return out.sort();
+};
+
 export interface ModelConfigToggles {
-  /** Enabled flag per model id (lower-cased), for the models the tenant library holds. */
-  enabledById: Map<string, boolean>;
-  /** True once the library has answered, so the tab can tell "off" from "unknown". */
-  loaded: boolean;
+  /** Effective per-account state: not excluded on this account and not globally disabled. */
+  isEnabled: (modelId: string) => boolean;
+  /** True when this account excludes the model (per-account excluded_models). */
+  isExcluded: (modelId: string) => boolean;
+  /** True when the tenant model library disabled the model for every channel. */
+  isLibraryDisabled: (modelId: string) => boolean;
   loading: boolean;
-  /** Id of the model whose write is in flight. */
+  loaded: boolean;
+  /** Model id whose write is in flight. */
   pendingId: string | null;
   /** Last write failure, shown inline: this tab renders outside any toast host. */
   error: string | null;
@@ -18,43 +34,63 @@ export interface ModelConfigToggles {
 }
 
 /**
- * Enable/disable switches for the account detail's model tab.
+ * Enable/disable switches for one upstream account's model list.
  *
- * The switch is the tenant model library's `enabled` flag — the same one the
- * Models page writes — because that is the only per-model on/off the backend
- * has: an OAuth account has no per-account model list. Flipping it here changes
- * the model for every channel in the tenant, which is why the tab says so
- * rather than implying it is scoped to this account.
+ * The switches write the auth file's own `excluded_models` metadata, which the
+ * backend merges with the provider-level `oauth-excluded-models` list when it
+ * registers this credential. Turning a model off therefore affects only this
+ * upstream account, not other accounts or channels sharing the same model id.
  *
- * Rows are kept raw and PUT back untouched apart from `enabled`, so prices and
- * modalities survive the round trip. The list is read with scope=all rather
- * than scope=active: active drops the vendor-synced openrouter/seed rows that
- * enabled Devin catalog models live in, which left most rows without a switch.
- * A model with no library row still gets no switch; inventing a row from the
- * provider catalog would create a price-less entry and blank its cost.
+ * The tenant model library's global `enabled` flag still applies on top: a
+ * model disabled there is locked off here (the switch is disabled), because
+ * library disablement removes the model before per-account exclusions are
+ * applied. Older rows whose model has no library entry stay toggleable.
  */
-export function useModelConfigToggles(detailFileKey: string | null): ModelConfigToggles {
+export function useModelConfigToggles(
+  detailFile: Pick<AuthFileItem, "name" | "excluded_models"> | null,
+): ModelConfigToggles {
   const { t } = useTranslation();
-  const [rows, setRows] = useState<Map<string, ModelConfigRow>>(new Map());
+  const fileName = detailFile?.name ?? null;
+  const initialExcluded = useMemo(
+    () => normalizePatterns(detailFile?.excluded_models),
+    [detailFile?.excluded_models],
+  );
+  const [excluded, setExcluded] = useState<string[]>(initialExcluded);
+  const [libraryDisabledIds, setLibraryDisabledIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const rowsRef = useRef(rows);
-  rowsRef.current = rows;
+  const excludedRef = useRef(excluded);
+  excludedRef.current = excluded;
+  const libraryDisabledRef = useRef(libraryDisabledIds);
+  libraryDisabledRef.current = libraryDisabledIds;
+  const initialExcludedKey = initialExcluded.join(",");
+
+  // The auth file list supplies the per-account list on open; resync when the
+  // modal moves to another file or the list refreshes with new exclusions.
+  useEffect(() => {
+    setExcluded(initialExcluded);
+    setError(null);
+  }, [fileName, initialExcludedKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (!fileName) return;
     let cancelled = false;
     setLoading(true);
     setLoaded(false);
     void modelsApi
       .getModelConfigRows("all")
-      .then((list) => {
+      .then((rows) => {
         if (cancelled) return;
-        setRows(new Map(list.map((row) => [keyOf(row.id), row] as const)));
+        const disabled = new Set<string>();
+        rows.forEach((row) => {
+          if (row.enabled === false) disabled.add(keyOf(row.id));
+        });
+        setLibraryDisabledIds(disabled);
       })
       .catch(() => {
-        if (!cancelled) setRows(new Map());
+        if (!cancelled) setLibraryDisabledIds(new Set());
       })
       .finally(() => {
         if (cancelled) return;
@@ -64,39 +100,44 @@ export function useModelConfigToggles(detailFileKey: string | null): ModelConfig
     return () => {
       cancelled = true;
     };
-  }, [detailFileKey]);
+  }, [fileName]);
 
-  const enabledById = useMemo(() => {
-    const map = new Map<string, boolean>();
-    rows.forEach((row, key) => map.set(key, row.enabled !== false));
-    return map;
-  }, [rows]);
+  const isExcluded = useCallback(
+    (modelId: string) => excluded.some((pattern) => matchesModelPattern(modelId, pattern)),
+    [excluded],
+  );
 
-  const applyEnabled = useCallback((key: string, enabled: boolean) => {
-    setRows((current) => {
-      const row = current.get(key);
-      if (!row) return current;
-      const next = new Map(current);
-      next.set(key, { ...row, enabled });
-      return next;
-    });
-  }, []);
+  const isLibraryDisabled = useCallback(
+    (modelId: string) => libraryDisabledIds.has(keyOf(modelId)),
+    [libraryDisabledIds],
+  );
+
+  const isEnabled = useCallback(
+    (modelId: string) => !isLibraryDisabled(modelId) && !isExcluded(modelId),
+    [isExcluded, isLibraryDisabled],
+  );
 
   const toggle = useCallback(
     (modelId: string) => {
+      if (!fileName || pendingId) return;
       const key = keyOf(modelId);
-      const row = rowsRef.current.get(key);
-      if (!row || pendingId) return;
-      const next = row.enabled === false;
-      // Optimistic: the switch should move under the finger, and a failed write
-      // puts it straight back.
-      applyEnabled(key, next);
+      if (!key || libraryDisabledRef.current.has(key)) return;
+      const current = excludedRef.current;
+      const wasExcluded = current.some((pattern) => matchesModelPattern(modelId, pattern));
+      // Turning off adds this exact id; turning on drops every pattern that
+      // matches it (including a wildcard), since one switch controls the id.
+      const next = normalizePatterns(
+        wasExcluded
+          ? current.filter((pattern) => !matchesModelPattern(modelId, pattern))
+          : [...current, key],
+      );
+      setExcluded(next);
       setPendingId(key);
       setError(null);
-      void modelsApi
-        .setModelConfigEnabled(row, next, "active")
+      void authFilesApi
+        .patchFields({ name: fileName, excluded_models: next })
         .catch((cause: unknown) => {
-          applyEnabled(key, row.enabled !== false);
+          setExcluded(current);
           setError(
             cause instanceof Error && cause.message
               ? cause.message
@@ -105,8 +146,17 @@ export function useModelConfigToggles(detailFileKey: string | null): ModelConfig
         })
         .finally(() => setPendingId(null));
     },
-    [applyEnabled, pendingId, t],
+    [fileName, pendingId, t],
   );
 
-  return { enabledById, loaded, loading, pendingId, error, toggle };
+  return {
+    isEnabled,
+    isExcluded,
+    isLibraryDisabled,
+    loading,
+    loaded,
+    pendingId,
+    error,
+    toggle,
+  };
 }

@@ -219,6 +219,8 @@ export interface AuthFileItem extends TagDisplayFields {
   status_message?: string;
   unavailable?: boolean;
   use_siwc?: boolean;
+  /** Per-account excluded model patterns stored in the auth file metadata. */
+  excluded_models?: string[];
   siwc_status?: "off" | "valid" | "invalid" | string;
   disable_image_generation?: boolean;
   codex_http_to_ws?: boolean;

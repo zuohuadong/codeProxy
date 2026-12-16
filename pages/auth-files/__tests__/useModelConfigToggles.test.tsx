@@ -3,14 +3,12 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   getModelConfigRows: vi.fn(),
-  setModelConfigEnabled: vi.fn(),
+  patchFields: vi.fn(),
 }));
 
 vi.mock("@code-proxy/api-client", () => ({
-  modelsApi: {
-    getModelConfigRows: mocks.getModelConfigRows,
-    setModelConfigEnabled: mocks.setModelConfigEnabled,
-  },
+  authFilesApi: { patchFields: mocks.patchFields },
+  modelsApi: { getModelConfigRows: mocks.getModelConfigRows },
 }));
 
 const { useModelConfigToggles } = await import("../hooks/useModelConfigToggles");
@@ -20,48 +18,49 @@ const row = (id: string, enabled: boolean) => ({
   owned_by: "devin",
   description: "",
   enabled,
-  // The write sends the row back whole; the price must survive the round trip.
-  pricing: { mode: "per_token", input_price_per_million: 3, output_price_per_million: 15 },
+});
+
+const detailFile = (excluded_models: string[] = []) => ({
+  name: "devin-user.json",
+  excluded_models,
 });
 
 describe("useModelConfigToggles", () => {
   beforeEach(() => {
     mocks.getModelConfigRows.mockReset();
-    mocks.setModelConfigEnabled.mockReset();
+    mocks.patchFields.mockReset();
+    mocks.getModelConfigRows.mockResolvedValue([row("swe-2-1", true), row("gpt-6-sol", true)]);
   });
 
-  test("exposes the tenant library state per model", async () => {
-    mocks.getModelConfigRows.mockResolvedValue([row("swe-2", true), row("GPT-6-SOL", false)]);
-
-    const { result } = renderHook(() => useModelConfigToggles("devin-user.json"));
+  test("only this account's exclusions turn a model off", async () => {
+    const { result } = renderHook(() =>
+      useModelConfigToggles(detailFile(["GPT-6-SOL"])),
+    );
     await waitFor(() => expect(result.current.loaded).toBe(true));
 
-    expect(result.current.enabledById.get("swe-2")).toBe(true);
-    // Ids are matched case-insensitively: the provider catalog and the library
-    // do not agree on case.
-    expect(result.current.enabledById.get("gpt-6-sol")).toBe(false);
+    expect(result.current.isEnabled("swe-2-1")).toBe(true);
+    // Ids are matched case-insensitively.
+    expect(result.current.isEnabled("gpt-6-sol")).toBe(false);
+    expect(result.current.isExcluded("gpt-6-sol")).toBe(true);
   });
 
-  test("flips optimistically and sends the untouched row back", async () => {
-    mocks.getModelConfigRows.mockResolvedValue([row("swe-2", true)]);
+  test("turning off adds the model to the account's excluded_models", async () => {
     let finish: (() => void) | null = null;
-    mocks.setModelConfigEnabled.mockImplementation(
+    mocks.patchFields.mockImplementation(
       () => new Promise<void>((resolve) => (finish = resolve)),
     );
-
-    const { result } = renderHook(() => useModelConfigToggles("devin-user.json"));
+    const { result } = renderHook(() => useModelConfigToggles(detailFile()));
     await waitFor(() => expect(result.current.loaded).toBe(true));
 
-    act(() => result.current.toggle("swe-2"));
+    act(() => result.current.toggle("swe-2-1"));
     // Optimistic: the switch moves before the write resolves.
-    expect(result.current.enabledById.get("swe-2")).toBe(false);
-    expect(result.current.pendingId).toBe("swe-2");
+    expect(result.current.isEnabled("swe-2-1")).toBe(false);
+    expect(result.current.pendingId).toBe("swe-2-1");
 
-    const [sentRow, sentEnabled, sentScope] = mocks.setModelConfigEnabled.mock.calls[0];
-    expect(sentEnabled).toBe(false);
-    expect(sentScope).toBe("active");
-    expect(sentRow.pricing).toEqual(row("swe-2", true).pricing);
-    expect(sentRow.owned_by).toBe("devin");
+    expect(mocks.patchFields).toHaveBeenCalledWith({
+      name: "devin-user.json",
+      excluded_models: ["swe-2-1"],
+    });
 
     await act(async () => {
       finish?.();
@@ -69,28 +68,44 @@ describe("useModelConfigToggles", () => {
     expect(result.current.pendingId).toBeNull();
   });
 
-  test("puts the switch back and reports the failure", async () => {
-    mocks.getModelConfigRows.mockResolvedValue([row("swe-2", true)]);
-    mocks.setModelConfigEnabled.mockRejectedValue(new Error("database is read-only"));
-
-    const { result } = renderHook(() => useModelConfigToggles("devin-user.json"));
+  test("turning on removes the matching exclusion", async () => {
+    mocks.patchFields.mockResolvedValue({});
+    const { result } = renderHook(() =>
+      useModelConfigToggles(detailFile(["swe-2-1", "gpt-6-sol"])),
+    );
     await waitFor(() => expect(result.current.loaded).toBe(true));
 
     await act(async () => {
-      result.current.toggle("swe-2");
+      result.current.toggle("swe-2-1");
     });
 
-    expect(result.current.enabledById.get("swe-2")).toBe(true);
+    expect(result.current.isEnabled("swe-2-1")).toBe(true);
+    expect(mocks.patchFields).toHaveBeenCalledWith({
+      name: "devin-user.json",
+      excluded_models: ["gpt-6-sol"],
+    });
+  });
+
+  test("puts the switch back and reports the failure", async () => {
+    mocks.patchFields.mockRejectedValue(new Error("database is read-only"));
+    const { result } = renderHook(() => useModelConfigToggles(detailFile()));
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+
+    await act(async () => {
+      result.current.toggle("swe-2-1");
+    });
+
+    expect(result.current.isEnabled("swe-2-1")).toBe(true);
     expect(result.current.error).toBe("database is read-only");
   });
 
-  test("models without a library row get no switch", async () => {
-    mocks.getModelConfigRows.mockResolvedValue([row("swe-2", true)]);
-
-    const { result } = renderHook(() => useModelConfigToggles("devin-user.json"));
+  test("models disabled in the tenant library stay locked off", async () => {
+    mocks.getModelConfigRows.mockResolvedValue([row("swe-2-1", false), row("gpt-6-sol", true)]);
+    const { result } = renderHook(() => useModelConfigToggles(detailFile()));
     await waitFor(() => expect(result.current.loaded).toBe(true));
 
-    expect(result.current.enabledById.has("swe-2")).toBe(true);
-    expect(result.current.enabledById.has("gpt-6-sol")).toBe(false);
+    expect(result.current.isEnabled("swe-2-1")).toBe(false);
+    expect(result.current.isLibraryDisabled("swe-2-1")).toBe(true);
+    expect(result.current.isEnabled("gpt-6-sol")).toBe(true);
   });
 });

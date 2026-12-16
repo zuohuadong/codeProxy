@@ -91,6 +91,8 @@ export const authFilesApi = {
     use_siwc?: boolean;
     disable_image_generation?: boolean;
     codex_http_to_ws?: boolean;
+    /** Per-account excluded models; [] clears the list. */
+    excluded_models?: string[];
   }) => apiClient.patch("/auth-files/fields", payload),
 
   /**
